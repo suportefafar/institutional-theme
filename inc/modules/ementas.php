@@ -68,6 +68,19 @@ function fafar_ementas_render_meta_box( $post ) {
 	);
 	foreach ( $fields as $key => $field ) {
 		$value = get_post_meta( $post->ID, $key, true );
+		if ( '_fafar_ementa_codigo_validacao' === $key && '' === $value && 'auto-draft' === $post->post_status ) {
+			do {
+				$value = wp_generate_password( 8, false, false );
+				$matches = get_posts( array(
+					'post_type' => 'fafar_ementa',
+					'post_status' => array( 'publish', 'private', 'draft', 'pending', 'future', 'trash' ),
+					'posts_per_page' => 1,
+					'meta_key' => '_fafar_ementa_codigo_validacao',
+					'meta_value' => $value,
+					'fields' => 'ids',
+				) );
+			} while ( $matches );
+		}
 		printf( '<p><label for="%1$s"><strong>%2$s</strong></label><br><input class="widefat" type="%3$s" id="%1$s" name="%1$s" value="%4$s" placeholder="%5$s">', esc_attr( $key ), esc_html( $field[0] ), esc_attr( $field[1] ), esc_attr( $value ), esc_attr( $field[2] ) );
 		if ( '_fafar_ementa_arquivo' === $key ) {
 			echo '<button type="button" class="button fafar-ementa-select-file">Selecionar PDF</button>';
