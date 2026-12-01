@@ -15,8 +15,14 @@ function fafar_cemed_content_category( $slug, $name ) {
 
 add_action( 'init', 'fafar_cemed_setup_publications', 30 );
 function fafar_cemed_setup_publications() {
+	global $wpdb;
 	if ( ! wp_next_scheduled( 'fafar_cemed_blog_cleanup' ) ) { wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', 'fafar_cemed_blog_cleanup' ); }
-	if ( get_option( 'fafar_cemed_publications_v2' ) ) { return; }
+	if ( get_option( 'fafar_cemed_publications_v3' ) ) { return; }
+	if ( '1' !== (string) $wpdb->get_var( "SELECT GET_LOCK('fafar_cemed_setup_publications', 5)" ) ) { return; }
+	try {
+	wp_cache_delete( 'fafar_cemed_publications_v3', 'options' );
+	wp_cache_delete( 'notoptions', 'options' );
+	if ( get_option( 'fafar_cemed_publications_v3' ) ) { return; }
 	$blog = fafar_cemed_content_category( 'blog-do-cemed', 'Blog do CEMED' );
 	$answers = fafar_cemed_content_category( 'perguntas-e-respostas-cemed', 'Perguntas e Respostas' );
 	if ( ! $blog || ! $answers ) { return; }
@@ -34,7 +40,11 @@ function fafar_cemed_setup_publications() {
 	foreach ( array( 'blog-cemed' => 'Blog do CEMED', 'cemed-perguntas-e-respostas' => 'Perguntas e Respostas' ) as $slug => $title ) {
 		$page = get_page_by_path( $slug, OBJECT, 'page' );
 		$found = false;
-		foreach ( $items as $item ) { if ( 'page' === $item->object && (int) $item->object_id === (int) $page->ID ) { $found = true; break; } }
+		foreach ( $items as $item ) {
+			if ( 'page' !== $item->object || (int) $item->object_id !== (int) $page->ID ) { continue; }
+			if ( $found ) { if ( ! wp_delete_post( $item->ID, true ) ) { return; } }
+			$found = true;
+		}
 		if ( ! $found ) {
 			$result = wp_update_nav_menu_item( $menu->term_id, 0, array( 'menu-item-title' => $title, 'menu-item-object' => 'page', 'menu-item-object-id' => $page->ID, 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish' ) );
 			if ( is_wp_error( $result ) || ! $result ) { return; }
@@ -45,7 +55,8 @@ function fafar_cemed_setup_publications() {
 	foreach ( $posts as $post_id ) {
 		if ( is_wp_error( wp_set_post_terms( $post_id, array( $answers ), 'category', true ) ) ) { return; }
 	}
-	update_option( 'fafar_cemed_publications_v2', 1, false );
+	update_option( 'fafar_cemed_publications_v3', 1, false );
+	} finally { $wpdb->get_var( "SELECT RELEASE_LOCK('fafar_cemed_setup_publications')" ); }
 }
 
 add_action( 'pre_get_posts', 'fafar_cemed_news_exclusions' );
@@ -106,6 +117,7 @@ function fafar_cemed_blog_submit( $content, $ip ) {
 		$now = time();
 		// Releitura após adquirir o lock, sem estado antigo do cache de outra requisição.
 		wp_cache_delete( $key, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
 		$state = get_option( $key );
 		$state = is_array( $state ) ? $state : array();
 		if ( ( $state['expires_at'] ?? 0 ) <= $now ) { $state = array(); }
