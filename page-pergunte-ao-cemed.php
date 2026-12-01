@@ -20,15 +20,15 @@ get_header();
 			<header class="entry-header"><?php the_title( '<h1 class="entry-title">', '</h1>' ); ?></header>
 			<div class="entry-content clear fafar-cemed-page">
 				<?php do_action( 'fafar_entry_content_before' ); ?>
-				<h2>Solicitação de informação — Cemed UFMG</h2>
-				<p>O Serviço de Informação sobre Medicamentos (SIM) do Cemed é um serviço gratuito e tem o objetivo de esclarecer dúvidas relacionadas a medicamentos para promoção do seu uso correto. Nossas orientações não substituem uma consulta ou avaliação presencial com um profissional de saúde.</p>
-				<p>Para que possamos atender a sua solicitação, pedimos que preencha o formulário a seguir, apresentando as informações de maneira clara e detalhada. Seus dados pessoais e de contato serão tratados de maneira confidencial. Após a resposta, a pergunta poderá ser revisada pela equipe e publicada sem esses dados, junto com a resposta, em uma página aberta a comentários.</p>
-				<p>Evite incluir nomes, documentos ou outros dados que identifiquem pacientes no texto da pergunta.</p>
-				<p class="fafar-cemed-alert"><strong>Atenção:</strong> não emitimos pareceres técnicos para fins judiciais e não atendemos solicitações relativas a monografias, dissertações, teses ou outros trabalhos acadêmicos ou similares.</p>
-				<?php if ( isset( $_GET['enviada'] ) && '1' === $_GET['enviada'] ) : ?>
+				<?php if ( ! is_wp_error( $result ) && isset( $_GET['enviada'] ) && '1' === $_GET['enviada'] ) : ?>
 					<?php $reference = isset( $_GET['referencia'] ) && is_scalar( $_GET['referencia'] ) ? sanitize_text_field( wp_unslash( $_GET['referencia'] ) ) : ''; ?>
 					<p class="fafar-cemed-message is-success" role="status">Sua pergunta foi recebida com sucesso. <?php if ( preg_match( '/^CEMEDUFMG-\d{10,}$/', $reference ) ) : ?>Código: <strong><?php echo esc_html( $reference ); ?></strong>.<?php endif; ?></p>
-				<?php endif; ?>
+					<p><a href="<?php echo esc_url( get_permalink() ); ?>">Voltar e fazer outra pergunta</a></p>
+				<?php else : ?>
+				<h2>Solicitação de informação — Cemed UFMG</h2>
+				<p>O Serviço de Informação sobre Medicamentos (SIM) do Cemed é um serviço gratuito e tem o objetivo de esclarecer dúvidas relacionadas a medicamentos para promoção do seu uso correto. Nossas orientações não substituem uma consulta ou avaliação presencial com um profissional de saúde.</p>
+				<p>Para que possamos atender a sua solicitação, pedimos que preencha o formulário a seguir, apresentando as informações de maneira clara e detalhada. Dados pessoais, dados de pacientes e outros dados sensíveis serão tratados de maneira confidencial. A pergunta encaminhada, bem como a resposta, após edição criteriosa da equipe, poderá ser publicada na página da Faculdade de Farmácia aberta a comentários. Ressalte-se mais uma vez que o sigilo será sempre observado e a publicação visa tão somente disponibilizar conteúdo que possa esclarecer dúvidas semelhantes de outras pessoas – profissionais de saúde e público não especializado.</p>
+				<p class="fafar-cemed-alert"><strong>Atenção:</strong> não emitimos pareceres técnicos para fins judiciais e não atendemos solicitações relativas a monografias, dissertações, teses ou outros trabalhos acadêmicos ou similares.</p>
 				<?php if ( is_wp_error( $result ) ) : ?>
 					<p class="fafar-cemed-message is-error" role="alert"><?php echo esc_html( $result->get_error_message() ); ?></p>
 				<?php endif; ?>
@@ -92,7 +92,7 @@ get_header();
 								<li><strong>Minha participação é obrigatória? Receberei algum tipo de benefício pela participação no estudo?</strong><p>Sua participação não é obrigatória, não será remunerada e não trará qualquer outro tipo de benefício pessoal. Os participantes serão beneficiados de forma indireta a partir do conhecimento gerado pelo estudo.</p></li>
 								<li><strong>Pode haver algum risco ou constrangimento em participar dessa pesquisa? Meus dados serão divulgados?</strong><p>Para participar dessa pesquisa você terá que fornecer algumas informações pessoais, o que pode gerar algum incômodo ou constrangimento para você. Porém, a equipe de pesquisadores envolvidos garantirá o anonimato de todos os dados informados. Seu nome ou o material que indique sua participação não será divulgado em hipótese alguma e você não será identificado(a) em nenhuma publicação que possa resultar desse estudo. Portanto, os riscos/constrangimentos pessoais são mínimos e não há riscos físicos ou de outra natureza.</p></li>
 								<li><strong>E se eu mudar de ideia e não quiser mais participar da pesquisa?</strong><p>Você poderá retirar seu consentimento ou interromper sua participação a qualquer momento. Mesmo que você concorde e responda o questionário, poderá desistir de participar e retirar seu consentimento posteriormente, bem como solicitar que as informações prestadas por você sejam excluídas da pesquisa. Sua recusa não trará nenhum prejuízo em sua relação com o pesquisador ou com o Cemed.</p></li>
-								<li><strong>E se eu tiver dúvidas ou comentários sobre o projeto?</strong><p>Você pode entrar em contato, a qualquer momento com qualquer um dos pesquisadores responsáveis pelo projeto no Centro de Estudos do Medicamento (Cemed) pelo telefone (31) 3409-6854 ou pelo e-mail <a href="mailto:cemedufmg@gmail.com">cemedufmg@gmail.com</a>. O Cemed está localizado na sala 3111 do bloco 4 da Faculdade de Farmácia no campus da Universidade Federal de Minas Gerais em Belo Horizonte.</p></li>
+								<li><strong>E se eu tiver dúvidas ou comentários sobre o projeto?</strong><p>Você pode entrar em contato, a qualquer momento com qualquer um dos pesquisadores responsáveis pelo projeto no Centro de Estudos do Medicamento (Cemed) pelo telefone (31) 3409-6854 ou pelo e-mail <a href="mailto:cemed.ufmg@gmail.com">cemed.ufmg@gmail.com</a>. O Cemed está localizado na sala 3111 do bloco 4 da Faculdade de Farmácia no campus da Universidade Federal de Minas Gerais em Belo Horizonte.</p></li>
 							</ol>
 							<p><strong>Profª. Coordenadora do Projeto:</strong><br>Cristiane Aparecida Menezes de Pádua<br>Telefone: (31) 3409-6859<br>E-mail: <a href="mailto:cmenezespadua@gmail.com">cmenezespadua@gmail.com</a></p>
 							<p>Você poderá contatar o COEP em caso de dúvidas relacionadas aos aspectos éticos.<br>COEP — Comitê de Ética em Pesquisa da Universidade Federal de Minas Gerais<br>Av. Antônio Carlos, 6627, Unidade Administrativa II — 2º andar — Sala 2005<br>Campus Pampulha, Belo Horizonte, MG — Brasil<br>CEP 31270-901<br>Telefax: (31) 3409-4592<br>E-mail: <a href="mailto:coep@prpq.ufmg.br">coep@prpq.ufmg.br</a></p>
@@ -104,6 +104,7 @@ get_header();
 					<button type="submit">Enviar pergunta</button>
 					<p class="fafar-cemed-message is-error" data-cemed-submit-error role="alert" hidden></p>
 				</form>
+				<?php endif; ?>
 			</div>
 		</article>
 	<?php endwhile; ?>

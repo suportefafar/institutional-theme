@@ -34,7 +34,7 @@ if ( $search && ! $detail_id ) {
 	global $wpdb;
 	$like = '%' . $wpdb->esc_like( $search ) . '%';
 	$search_filter = function ( $where ) use ( $wpdb, $like ) {
-		return $where . $wpdb->prepare( " AND ({$wpdb->posts}.post_content LIKE %s OR EXISTS (SELECT 1 FROM {$wpdb->postmeta} cm WHERE cm.post_id = {$wpdb->posts}.ID AND cm.meta_key IN ('_cemed_resposta', '_cemed_public_question') AND cm.meta_value LIKE %s))", $like, $like );
+		return $where . $wpdb->prepare( " AND ({$wpdb->posts}.post_content LIKE %s OR EXISTS (SELECT 1 FROM {$wpdb->postmeta} cm WHERE cm.post_id = {$wpdb->posts}.ID AND cm.meta_key IN ('_cemed_resposta', '_cemed_public_question', '_cemed_legacy_code') AND cm.meta_value LIKE %s))", $like, $like );
 	};
 	add_filter( 'posts_where', $search_filter );
 }
@@ -83,9 +83,9 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 ?>
 
 <div id="primary" class="content-area">
-	<?php if ( ! empty( $fafar_cemed_admin ) ) : ?><div class="wrap"><h1>Perguntas Cemed</h1><?php else : ?><?php while ( have_posts() ) : the_post(); ?>
+	<?php if ( ! empty( $fafar_cemed_admin ) ) : ?><div class="wrap"><h1>Gerenciar Perguntas SIM – Cemed</h1><?php else : ?><?php while ( have_posts() ) : the_post(); ?>
 		<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
-			<header class="entry-header"><?php the_title( '<h1 class="entry-title">', '</h1>' ); ?></header>
+			<header class="entry-header"><h1 class="entry-title">Gerenciar Perguntas SIM – Cemed</h1></header>
 			<?php endwhile; endif; ?>
 			<div class="entry-content clear fafar-cemed-page fafar-cemed-list">
 				<?php if ( ! empty( $fafar_cemed_admin ) && ! $detail_id ) : ?>
@@ -146,10 +146,14 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 				<?php if ( is_wp_error( $manage_result ) ) : ?>
 					<p class="fafar-cemed-message is-error" role="alert"><?php echo esc_html( $manage_result->get_error_message() ); ?></p>
 				<?php endif; ?>
+				<?php if ( ! empty( $fafar_cemed_admin ) && ! $detail_id && current_user_can( FAFAR_CEMED_MANAGE_CAPABILITY ) && ( $legacy_archive = get_option( 'fafar_cemed_legacy_archive_v1', array() ) ) ) : ?>
+					<details><summary>Registros legados sem vínculo para revisão</summary><p>Os registros abaixo foram preservados sem associação automática. Consulte o código e o conteúdo antes de vinculá-los.</p>
+					<?php foreach ( $legacy_archive['unmatched'] as $sheet => $records ) : ?><h3><?php echo esc_html( ucfirst( $sheet ) . ' (' . count( $records ) . ')' ); ?></h3><?php foreach ( $records as $record ) : ?><details><summary><?php echo esc_html( 'Linha ' . $record['linha'] ); ?></summary><dl><?php foreach ( $record['valores'] as $index => $value ) : if ( '' === trim( (string) $value ) ) { continue; } ?><dt><?php echo esc_html( $legacy_archive['headers'][$sheet][$index] ?? ( 'Campo ' . ( $index + 1 ) ) ); ?></dt><dd><?php echo nl2br( esc_html( $value ) ); ?></dd><?php endforeach; ?></dl></details><?php endforeach; endforeach; ?></details>
+				<?php endif; ?>
 				<?php if ( ! $detail_id ) : ?><p><strong><?php echo esc_html( $questions->found_posts ); ?></strong> pergunta(s) recebida(s).</p><?php endif; ?>
 				<?php if ( ! empty( $fafar_cemed_admin ) && ! $detail_id ) : ?>
 					<?php if ( $questions->have_posts() ) : ?>
-					<table class="widefat striped"><thead><tr><th>Código</th><th>Solicitante</th><th>Status</th><th>Data</th><th>Município</th><th><span class="screen-reader-text">Ação</span></th></tr></thead><tbody>
+					<table class="widefat striped"><thead><tr><th>Código</th><th>Código legado</th><th>Solicitante</th><th>Status</th><th>Data</th><th>Município</th><th><span class="screen-reader-text">Ação</span></th></tr></thead><tbody>
 					<?php while ( $questions->have_posts() ) : $questions->the_post();
 						$id = get_the_ID();
 						$row_data = get_post_meta( $id, '_cemed_data', true );
@@ -157,7 +161,7 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 						$row_status = get_post_meta( $id, '_cemed_status', true );
 						$detail_url = add_query_arg( array( 'pergunta' => $id, 'pagina' => $page_number ), fafar_cemed_management_url() );
 					?>
-					<tr><td><?php echo esc_html( fafar_cemed_question_code( $id ) ); ?></td><td><?php echo esc_html( $row_data['nome'] ?? 'Sem nome' ); ?></td><td><?php echo esc_html( $status_labels[ $row_status ] ?? 'Nova' ); ?></td><td><?php echo esc_html( get_the_date( 'd/m/Y H:i' ) ); ?></td><td><?php echo esc_html( $row_data['municipio'] ?? '—' ); ?><?php echo ! empty( $row_data['uf'] ) ? esc_html( ' / ' . $row_data['uf'] ) : ''; ?></td><td><a class="button" href="<?php echo esc_url( $detail_url ); ?>" aria-label="<?php echo esc_attr( 'Ver pergunta ' . fafar_cemed_question_code( $id ) ); ?>">Ver</a></td></tr>
+					<tr><td><?php echo esc_html( fafar_cemed_question_code( $id ) ); ?></td><td><?php echo esc_html( get_post_meta( $id, '_cemed_legacy_code', true ) ?: '—' ); ?></td><td><?php echo esc_html( $row_data['nome'] ?? 'Sem nome' ); ?></td><td><?php echo esc_html( $status_labels[ $row_status ] ?? 'Nova' ); ?></td><td><?php echo esc_html( get_the_date( 'd/m/Y H:i' ) ); ?></td><td><?php echo esc_html( $row_data['municipio'] ?? '—' ); ?><?php echo ! empty( $row_data['uf'] ) ? esc_html( ' / ' . $row_data['uf'] ) : ''; ?></td><td><a class="button" href="<?php echo esc_url( $detail_url ); ?>" aria-label="<?php echo esc_attr( 'Ver pergunta ' . fafar_cemed_question_code( $id ) ); ?>">Ver</a></td></tr>
 					<?php endwhile; wp_reset_postdata(); ?></tbody></table>
 					<div class="tablenav bottom"><div class="tablenav-pages">
 						<span class="displaying-num"><?php echo esc_html( sprintf( '%s pergunta(s)', number_format_i18n( $questions->found_posts ) ) ); ?></span>
@@ -180,7 +184,7 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 					$data = is_array( $data ) ? $data : array();
 					$status = get_post_meta( $question_id, '_cemed_status', true );
 					$status = isset( $status_labels[ $status ] ) ? $status : 'nova';
-					$answer = get_post_meta( $question_id, '_cemed_resposta', true );
+					$answer = fafar_cemed_answer_for_editor( $question_id );
 					$classifications = get_post_meta( $question_id, '_cemed_classificacao', true );
 					$classifications = is_array( $classifications ) ? $classifications : array();
 					$classifications_other = get_post_meta( $question_id, '_cemed_classificacao_outro', true );
@@ -190,16 +194,16 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 					$additional_types_other = get_post_meta( $question_id, '_cemed_informacao_adicional_outro', true );
 					$additional_details = get_post_meta( $question_id, '_cemed_informacoes_adicionais_detalhes', true );
 						$public_question = get_post_meta( $question_id, '_cemed_public_question', true );
-						$public_question = is_string( $public_question ) && '' !== $public_question ? $public_question : get_the_content( null, false );
+						$public_question = is_string( $public_question ) ? $public_question : '';
 						$public_post_id = absint( get_post_meta( $question_id, '_cemed_public_post_id', true ) );
 						$public_title = get_post_meta( $question_id, '_cemed_public_title', true );
 						$public_title = is_string( $public_title ) ? $public_title : '';
-						if ( $public_title && preg_match( '/^Pergunta ao Cemed\s+—\s+CEMEDUFMG-\d{10,}$/u', $public_title ) ) {
+						if ( $public_title && preg_match( '/^Pergunta ao Cemed\s+—\s+CEMEDUFMG-\d{10,}$/iu', $public_title ) ) {
 							$public_title = '';
 						}
 						if ( '' === $public_title && $public_post_id ) {
 							$existing_public_title = get_the_title( $public_post_id );
-							if ( is_string( $existing_public_title ) && ! preg_match( '/^Pergunta ao Cemed\s+—\s+CEMEDUFMG-\d{10,}$/u', $existing_public_title ) ) {
+							if ( is_string( $existing_public_title ) && ! preg_match( '/^Pergunta ao Cemed\s+—\s+CEMEDUFMG-\d{10,}$/iu', $existing_public_title ) ) {
 								$public_title = $existing_public_title;
 							}
 						}
@@ -234,8 +238,17 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 										<?php endif; ?>
 									</div>
 								<?php else : ?>
-									<p class="fafar-cemed-pending"><strong>Post ainda não criado.</strong> Esta pergunta está aguardando resposta. <a href="#cemed-responder-<?php echo esc_attr( $question_id ); ?>">Ir para a resposta e publicação ↓</a></p>
+									<p class="fafar-cemed-pending"><strong>Post ainda não criado.</strong> <?php echo 'respondida' === $status ? 'A pergunta consta como respondida.' : 'Esta pergunta está em acompanhamento.'; ?> <a href="#cemed-responder-<?php echo esc_attr( $question_id ); ?>">Ir para a resposta e publicação ↓</a></p>
 								<?php endif; ?>
+                                <?php $external_url = fafar_cemed_external_answer_url( $question_id ); ?>
+                                <?php if ( $external_url ) : ?>
+                                    <div class="notice notice-info inline">
+                                        <p><strong>Redação externa da resposta</strong></p>
+                                        <p>Compartilhe este link com a pessoa responsável pela redação. Ele permite apenas salvar uma resposta para revisão e será encerrado após o envio ou a publicação pela equipe.</p>
+                                        <p><a href="<?php echo esc_url( $external_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $external_url ); ?></a></p>
+                                    </div>
+                                <?php endif; ?>
+
 								<dl>
 									<dt>Nome</dt><dd><?php echo esc_html( $data['nome'] ?? '—' ); ?></dd>
 									<dt>E-mail</dt><dd><?php if ( ! empty( $data['email'] ) && is_email( $data['email'] ) ) : ?><a href="mailto:<?php echo esc_attr( $data['email'] ); ?>"><?php echo esc_html( $data['email'] ); ?></a><?php else : ?>—<?php endif; ?></dd>
@@ -260,8 +273,16 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 									<?php if ( $public_post_id ) : ?><dt>E-mail da resposta</dt><dd><?php echo esc_html( $email_labels[ $response_email['status'] ?? '' ] ?? 'Pendente' ); ?></dd><?php endif; ?>
 											<?php if ( $direct_response_email ) : ?><dt>E-mail direto da resposta</dt><dd><?php echo esc_html( $email_labels[ $direct_response_email['status'] ?? '' ] ?? 'Pendente' ); ?></dd><?php endif; ?>
 								</dl>
-								<h3>Pergunta</h3><div class="fafar-cemed-answer"><?php echo wpautop( esc_html( get_the_content( null, false ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped before wpautop. ?></div>
-								<h3>Outras informações</h3><div class="fafar-cemed-answer"><?php echo wpautop( esc_html( $data['informacoes_adicionais'] ?? '—' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped before wpautop. ?></div>
+								<?php if ( ! empty( $fafar_cemed_admin ) && current_user_can( FAFAR_CEMED_MANAGE_CAPABILITY ) && ( $legacy_history = get_post_meta( $question_id, '_cemed_legacy_history', true ) ) && is_array( $legacy_history ) ) : ?>
+									<details><summary>Dados e histórico da planilha legada</summary>
+									<p><strong>Código legado:</strong> <?php echo esc_html( get_post_meta( $question_id, '_cemed_legacy_code', true ) ?: 'Não informado' ); ?>. <strong>Data original:</strong> <?php echo esc_html( $legacy_history['data_original'] ?? '' ); ?><?php echo ! empty( $legacy_history['data_sem_horario'] ) ? ' (sem horário informado; usado 00:00 para o código)' : ''; ?>.</p>
+									<?php $legacy_archive = get_option( 'fafar_cemed_legacy_archive_v1', array() ); foreach ( array( 'solicitacao' => 'solicitacoes', 'respostas' => 'resposta', 'emails' => 'email', 'avaliacoes' => 'avaliacao' ) as $history_key => $sheet ) :
+										$records = 'solicitacao' === $history_key ? array( array( 'valores' => $legacy_history[$history_key] ?? array() ) ) : ( $legacy_history[$history_key] ?? array() );
+										foreach ( $records as $record ) : ?>
+										<h4><?php echo esc_html( ucfirst( $history_key ) ); ?><?php if ( isset( $record['linha'] ) ) { echo esc_html( ' · linha ' . $record['linha'] ); } ?></h4><dl>
+										<?php foreach ( $record['valores'] as $index => $value ) : if ( '' === trim( (string) $value ) ) { continue; } ?><dt><?php echo esc_html( $legacy_archive['headers'][$sheet][$index] ?? ( 'Campo ' . ( $index + 1 ) ) ); ?></dt><dd><?php echo nl2br( esc_html( $value ) ); ?></dd><?php endforeach; ?></dl>
+									<?php endforeach; endforeach; ?></details>
+								<?php endif; ?>
 								<?php if ( $classifications || $additional_needed ) : ?>
 									<h3>Classificação e informações adicionais da resposta</h3>
 									<dl>
@@ -275,20 +296,14 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 									<h3>Avaliação recebida</h3>
 									<dl><dt>Dúvida esclarecida</dt><dd><?php echo esc_html( $feedback['duvida_esclarecida'] ?? '—' ); ?></dd><dt>Linguagem clara</dt><dd><?php echo esc_html( $feedback['linguagem_clara'] ?? '—' ); ?></dd><dt>Nota</dt><dd><?php echo esc_html( $feedback['nota'] ?? '—' ); ?> / 5</dd><dt>Comentários</dt><dd><?php echo nl2br( esc_html( $feedback['comentarios'] ?? '—' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped before nl2br. ?></dd></dl>
 								<?php endif; ?>
+								<h3>Pergunta</h3><div class="fafar-cemed-answer"><?php echo wpautop( esc_html( get_the_content( null, false ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped before wpautop. ?></div>
+								<h3>Outras informações</h3><div class="fafar-cemed-answer"><?php echo wpautop( esc_html( $data['informacoes_adicionais'] ?? '—' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped before wpautop. ?></div>
 								<?php if ( is_user_logged_in() ) : ?>
 									<form class="fafar-cemed-manage" id="cemed-responder-<?php echo esc_attr( $question_id ); ?>" method="post" action="<?php echo esc_url( fafar_cemed_management_url() ); ?>">
-										<h3><?php echo $public_post_id ? 'Atualizar resposta publicada' : 'Responder pergunta'; ?></h3>
 										<?php wp_nonce_field( 'fafar_cemed_manage_' . $question_id, 'fafar_cemed_manage_nonce' ); ?>
 										<input type="hidden" name="fafar_cemed_manage_action" value="save">
 										<input type="hidden" name="cemed_question_id" value="<?php echo esc_attr( $question_id ); ?>">
 										<input type="hidden" name="cemed_page_number" value="<?php echo esc_attr( $page_number ); ?>">
-						<label for="cemed-public-title-<?php echo esc_attr( $question_id ); ?>">Título da publicação</label>
-						<input id="cemed-public-title-<?php echo esc_attr( $question_id ); ?>" name="cemed_public_title" type="text" maxlength="200" value="<?php echo esc_attr( $public_title ); ?>">
-										<label for="cemed-public-question-<?php echo esc_attr( $question_id ); ?>">Pergunta para publicação</label>
-										<?php wp_editor( $public_question, 'cemed-public-question-' . $question_id, array( 'textarea_name' => 'cemed_public_question', 'textarea_rows' => 5, 'media_buttons' => false, 'quicktags' => false, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link', 'toolbar2' => '', 'menubar' => false ) ) ); ?>
-										<p class="fafar-cemed-help">Revise este texto antes de publicar. O nome, o CPF, o e-mail e os demais campos pessoais não entram no post.</p>
-										<label for="cemed-resposta-<?php echo esc_attr( $question_id ); ?>">Resposta</label>
-										<?php wp_editor( $answer, 'cemed-resposta-' . $question_id, array( 'textarea_name' => 'cemed_resposta', 'textarea_rows' => 6, 'media_buttons' => false, 'quicktags' => false, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link', 'toolbar2' => '', 'menubar' => false ) ) ); ?>
 						<div class="fafar-cemed-manage-field">
 							<span class="fafar-cemed-label" id="cemed-classificacao-label-<?php echo esc_attr( $question_id ); ?>">Classifique a solicitação (se necessário, mais de uma opção pode ser selecionada):</span>
 							<div class="fafar-cemed-choices is-stacked" role="group" aria-labelledby="cemed-classificacao-label-<?php echo esc_attr( $question_id ); ?>">
@@ -305,6 +320,14 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 							<div data-cemed-additional-other <?php echo in_array( 'Outro', $additional_types, true ) ? '' : 'hidden'; ?>><label for="cemed-informacao-adicional-outro-<?php echo esc_attr( $question_id ); ?>">Outro tipo de informação</label><input id="cemed-informacao-adicional-outro-<?php echo esc_attr( $question_id ); ?>" name="cemed_informacao_adicional_outro" type="text" maxlength="1200" value="<?php echo esc_attr( $additional_types_other ); ?>"></div>
 						</div>
 						<div data-cemed-additional-details <?php echo 'Sim' === $additional_needed ? '' : 'hidden'; ?>><label for="cemed-informacoes-adicionais-detalhes-<?php echo esc_attr( $question_id ); ?>">Quais as informações adicionais foram solicitadas?</label><p class="fafar-cemed-help">Transcrever as informações adicionais solicitadas e as respostas obtidas.</p><textarea id="cemed-informacoes-adicionais-detalhes-<?php echo esc_attr( $question_id ); ?>" name="cemed_informacoes_adicionais_detalhes" rows="4" maxlength="10000"><?php echo esc_textarea( $additional_details ); ?></textarea></div>
+										<h3>Informações para publicação</h3>
+						<label for="cemed-public-title-<?php echo esc_attr( $question_id ); ?>">Título da publicação</label>
+						<input id="cemed-public-title-<?php echo esc_attr( $question_id ); ?>" name="cemed_public_title" type="text" maxlength="200" value="<?php echo esc_attr( $public_title ); ?>">
+										<label for="cemed-public-question-<?php echo esc_attr( $question_id ); ?>">Pergunta para publicação</label>
+										<?php wp_editor( $public_question, 'cemed-public-question-' . $question_id, array( 'textarea_name' => 'cemed_public_question', 'textarea_rows' => 5, 'media_buttons' => false, 'quicktags' => false, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link', 'toolbar2' => '', 'menubar' => false ) ) ); ?>
+										<p class="fafar-cemed-help">Revise o texto antes de publicar. Nome, CPF, e-mail e outros dados pessoais não devem aparecer.</p>
+										<label for="cemed-resposta-<?php echo esc_attr( $question_id ); ?>">Resposta</label>
+										<?php wp_editor( $answer, 'cemed-resposta-' . $question_id, array( 'textarea_name' => 'cemed_resposta', 'textarea_rows' => 12, 'media_buttons' => false, 'quicktags' => false, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link', 'toolbar2' => '', 'menubar' => false ) ) ); ?>
 											<p class="fafar-cemed-help">Salvar rascunho registra os campos preenchidos. Responder ao usuário envia a pergunta e a resposta por e-mail, sem criar um post. Publicar cria ou atualiza o post com comentários abertos e envia os links da resposta e da avaliação. No dev, o envio real é desativado.</p>
 										<div class="fafar-cemed-manage-actions">
 							<button <?php echo ! empty( $fafar_cemed_admin ) ? 'class="button"' : ''; ?> type="submit" name="cemed_action" value="draft">Salvar rascunho</button>

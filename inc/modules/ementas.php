@@ -24,11 +24,34 @@ function fafar_ementas_register_post_type() {
 		'exclude_from_search' => true,
 		'menu_icon' => 'dashicons-media-document',
 		'supports' => array( 'title', 'author' ),
-		'capability_type' => 'post',
+		'capability_type' => array( 'fafar_ementa', 'fafar_ementas' ),
 		'map_meta_cap' => true,
 	) );
 }
 add_action( 'init', 'fafar_ementas_register_post_type' );
+
+function fafar_ementas_user_capabilities( $allcaps, $caps, $args, $user ) {
+	$delegated = in_array( $user->user_login, array( 'alm', 'act', 'fas', 'pfa', 'colgrafar', 'colbiomedicina' ), true );
+	$mapping = array(
+		'edit_fafar_ementas' => 'edit_posts',
+		'edit_others_fafar_ementas' => 'edit_others_posts',
+		'publish_fafar_ementas' => 'publish_posts',
+		'read_private_fafar_ementas' => 'read_private_posts',
+		'delete_fafar_ementas' => 'delete_posts',
+		'delete_private_fafar_ementas' => 'delete_private_posts',
+		'delete_published_fafar_ementas' => 'delete_published_posts',
+		'delete_others_fafar_ementas' => 'delete_others_posts',
+		'edit_private_fafar_ementas' => 'edit_private_posts',
+		'edit_published_fafar_ementas' => 'edit_published_posts',
+	);
+	foreach ( $mapping as $ementa_cap => $post_cap ) {
+		if ( $delegated || ! empty( $allcaps[ $post_cap ] ) ) {
+			$allcaps[ $ementa_cap ] = true;
+		}
+	}
+	return $allcaps;
+}
+add_filter( 'user_has_cap', 'fafar_ementas_user_capabilities', 10, 4 );
 
 function fafar_ementas_add_meta_box() {
 	add_meta_box( 'fafar-ementa-details', 'Dados da ementa', 'fafar_ementas_render_meta_box', 'fafar_ementa', 'normal', 'high' );
@@ -45,6 +68,19 @@ function fafar_ementas_render_meta_box( $post ) {
 	);
 	foreach ( $fields as $key => $field ) {
 		$value = get_post_meta( $post->ID, $key, true );
+		if ( '_fafar_ementa_codigo_validacao' === $key && '' === $value && 'auto-draft' === $post->post_status ) {
+			do {
+				$value = wp_generate_password( 8, false, false );
+				$matches = get_posts( array(
+					'post_type' => 'fafar_ementa',
+					'post_status' => array( 'publish', 'private', 'draft', 'pending', 'future', 'trash' ),
+					'posts_per_page' => 1,
+					'meta_key' => '_fafar_ementa_codigo_validacao',
+					'meta_value' => $value,
+					'fields' => 'ids',
+				) );
+			} while ( $matches );
+		}
 		printf( '<p><label for="%1$s"><strong>%2$s</strong></label><br><input class="widefat" type="%3$s" id="%1$s" name="%1$s" value="%4$s" placeholder="%5$s">', esc_attr( $key ), esc_html( $field[0] ), esc_attr( $field[1] ), esc_attr( $value ), esc_attr( $field[2] ) );
 		if ( '_fafar_ementa_arquivo' === $key ) {
 			echo '<button type="button" class="button fafar-ementa-select-file">Selecionar PDF</button>';

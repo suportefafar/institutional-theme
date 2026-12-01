@@ -70,6 +70,41 @@ function create_ppgact_pages_if_missing() {
 }
 add_action( 'after_setup_theme', 'create_ppgact_pages_if_missing' );
 
+/**
+ * Cria as páginas do PPGCA caso elas ainda não existam.
+ */
+function create_ppgca_pages_if_missing() {
+	$ppgca_user = get_user_by( 'login', 'ppgca' );
+
+	// Não cria as páginas sem conseguir associá-las ao dono correto.
+	if ( ! $ppgca_user ) {
+		return;
+	}
+
+	$pages = array(
+		'inscricao-ppgca'       => 'Inscrição PPGCA',
+		'candidatos-ppgca'      => 'Candidatos PPGCA',
+		'inscricao-ppgca-teste' => 'Inscrição PPGCA Teste',
+	);
+
+	foreach ( $pages as $slug => $title ) {
+		if ( get_page_by_path( $slug, OBJECT, 'page' ) ) {
+			continue;
+		}
+
+		wp_insert_post(
+			array(
+				'post_author' => $ppgca_user->ID,
+				'post_name'   => $slug,
+				'post_title'  => $title,
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+			)
+		);
+	}
+}
+add_action( 'after_setup_theme', 'create_ppgca_pages_if_missing' );
+
 /** Cria a página pública de reserva do auditório quando ela ainda não existe. */
 function fafar_auditorium_create_page_if_missing() {
 	if ( get_page_by_path( 'reservaauditorio', OBJECT, 'page' ) ) {

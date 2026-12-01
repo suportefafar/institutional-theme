@@ -6,7 +6,7 @@ define( 'FAFAR_SEO_LOADED', true );
 
 if ( ! function_exists( 'fafar_seo_excluded_pages' ) ) {
 	function fafar_seo_excluded_pages() {
-		return array( 'pagina-de-teste', 'inscricao-teste', 'inscricao-ppgcf-teste', 'inscricao-ppgact-teste', 'candidatos-ppgcf', 'candidatos-ppgact', 'gerenciar-perguntas-cemed', 'feedback-pergunta-cemed' );
+		return array( 'pagina-de-teste', 'inscricao-teste', 'inscricao-ppgcf-teste', 'inscricao-ppgca-teste', 'inscricao-ppgact-teste', 'candidatos-ppgcf', 'candidatos-ppgca', 'candidatos-ppgact', 'gerenciar-perguntas-cemed', 'feedback-pergunta-cemed', 'redigir-resposta-cemed' );
 	}
 }
 
@@ -22,6 +22,11 @@ add_filter( 'wp_sitemaps_posts_query_args', function ( $args, $post_type ) {
 }, 10, 2 );
 
 add_filter( 'wp_robots', function ( $robots ) {
+	if ( is_page( 'criar-post-blog-cemed' ) ) {
+		unset( $robots['index'], $robots['follow'] );
+		$robots['noindex'] = true;
+		$robots['nofollow'] = true;
+	}
 	if ( is_page( fafar_seo_excluded_pages() ) ) {
 		unset( $robots['index'] );
 		$robots['noindex'] = true;
