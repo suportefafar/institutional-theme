@@ -6,7 +6,6 @@ $cemed_posts = new WP_Query( array( 'post_type' => 'post', 'post_status' => 'pub
 get_header();
 ?>
 <header class="entry-header"><h1 class="entry-title"><?php echo esc_html( get_the_title( get_queried_object_id() ) ); ?></h1></header>
-<?php if ( 'blog-do-cemed' === $cemed_slug ) : ?><p><a href="<?php echo esc_url( home_url( '/criar-post-blog-cemed/' ) ); ?>">Escrever para o Blog do Cemed</a></p><?php endif; ?>
 <?php if ( $cemed_posts->have_posts() ) : ?>
 	<div class="post-list"><?php while ( $cemed_posts->have_posts() ) { $cemed_posts->the_post(); get_template_part( 'template-parts/content', 'card' ); } ?></div>
 	<?php echo wp_kses_post( paginate_links( array( 'base' => add_query_arg( 'pagina', '%#%', get_permalink( get_queried_object_id() ) ), 'format' => '', 'current' => $paged, 'total' => $cemed_posts->max_num_pages, 'prev_text' => '← Anterior', 'next_text' => 'Próxima →' ) ) ); ?>

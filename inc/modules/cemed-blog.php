@@ -13,6 +13,8 @@ function fafar_cemed_content_category( $slug, $name ) {
 	return (int) $term->term_id;
 }
 
+add_filter( 'nav_menu_item_title', function ( $title ) { return preg_replace( '/\bCEMED\b/u', 'Cemed', $title ); } );
+
 add_action( 'init', 'fafar_cemed_setup_publications', 30 );
 function fafar_cemed_setup_publications() {
 	global $wpdb;
