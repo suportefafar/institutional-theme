@@ -307,9 +307,8 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 										<input type="hidden" name="cemed_page_number" value="<?php echo esc_attr( $page_number ); ?>">
 						<label for="cemed-public-title-<?php echo esc_attr( $question_id ); ?>">Título da publicação</label>
 						<input id="cemed-public-title-<?php echo esc_attr( $question_id ); ?>" name="cemed_public_title" type="text" maxlength="200" value="<?php echo esc_attr( $public_title ); ?>">
-										<label for="cemed-public-question-<?php echo esc_attr( $question_id ); ?>">Pergunta para publicação</label>
+										<label for="cemed-public-question-<?php echo esc_attr( $question_id ); ?>">Pergunta para publicação (Revise este texto antes de publicar. O nome, o CPF, o e-mail e os demais campos pessoais não entram no post)</label>
 										<?php wp_editor( $public_question, 'cemed-public-question-' . $question_id, array( 'textarea_name' => 'cemed_public_question', 'textarea_rows' => 5, 'media_buttons' => false, 'quicktags' => false, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link', 'toolbar2' => '', 'menubar' => false ) ) ); ?>
-										<p class="fafar-cemed-help">Revise este texto antes de publicar. O nome, o CPF, o e-mail e os demais campos pessoais não entram no post.</p>
 										<label for="cemed-resposta-<?php echo esc_attr( $question_id ); ?>">Resposta</label>
 										<?php wp_editor( $answer, 'cemed-resposta-' . $question_id, array( 'textarea_name' => 'cemed_resposta', 'textarea_rows' => 12, 'media_buttons' => false, 'quicktags' => false, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link', 'toolbar2' => '', 'menubar' => false ) ) ); ?>
 						<div class="fafar-cemed-manage-field">
