@@ -33,6 +33,7 @@ function get_custom_banner() {
 	$image = ! empty( $banner['image_id'] ) ? wp_get_attachment_image_url( (int) $banner['image_id'], 'full' ) : ( $banner['image_url'] ?? '' );
 	if ( ! $image ) { return; }
 	$title = $banner['title'] ?? '';
+	if ( 'CEMED' === $title ) { $title = 'Cemed'; }
 	$subtitle = $banner['subtitle'] ?? '';
 	?>
 	<div class="site-container"><div class="page-banner">
