@@ -15,6 +15,7 @@ function fafar_cemed_content_category( $slug, $name ) {
 
 add_action( 'init', 'fafar_cemed_setup_publications', 30 );
 function fafar_cemed_setup_publications() {
+	if ( ! wp_next_scheduled( 'fafar_cemed_blog_cleanup' ) ) { wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', 'fafar_cemed_blog_cleanup' ); }
 	if ( get_option( 'fafar_cemed_publications_v2' ) ) { return; }
 	$blog = fafar_cemed_content_category( 'blog-do-cemed', 'Blog do CEMED' );
 	$answers = fafar_cemed_content_category( 'perguntas-e-respostas-cemed', 'Perguntas e Respostas' );
@@ -66,55 +67,97 @@ function fafar_cemed_visitor_ip() {
 		$chain = explode( ',', sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) );
 		$remote = trim( end( $chain ) );
 	}
-	return filter_var( $remote, FILTER_VALIDATE_IP ) ? $remote : '';
+	return filter_var( $remote, FILTER_VALIDATE_IP ) ? inet_ntop( inet_pton( $remote ) ) : '';
 }
 
 function fafar_cemed_ip_in_minas( $ip ) {
 	if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) { return false; }
+	$key = 'fafar_cemed_geo_' . hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) );
+	$cached = get_transient( $key );
+	if ( is_array( $cached ) && isset( $cached['allowed'] ) ) { return true === $cached['allowed']; }
 	$response = wp_remote_get( 'https://ipwho.is/' . rawurlencode( $ip ), array( 'timeout' => 5, 'redirection' => 0 ) );
 	if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) { return false; }
 	$data = json_decode( wp_remote_retrieve_body( $response ), true );
-	return is_array( $data ) && ! empty( $data['success'] ) && 'BR' === ( $data['country_code'] ?? '' ) && 'MG' === ( $data['region_code'] ?? '' );
+	if ( ! is_array( $data ) || true !== ( $data['success'] ?? false ) ) { return false; }
+	$allowed = 'BR' === ( $data['country_code'] ?? '' ) && 'MG' === ( $data['region_code'] ?? '' );
+	set_transient( $key, array( 'allowed' => $allowed ), 15 * MINUTE_IN_SECONDS );
+	return $allowed;
+}
+
+add_action( 'template_redirect', 'fafar_cemed_blog_access', 0 );
+function fafar_cemed_blog_access() {
+	if ( ! is_page( 'criar-post-blog-cemed' ) ) { return; }
+	nocache_headers();
+	if ( ! fafar_cemed_ip_in_minas( fafar_cemed_visitor_ip() ) ) {
+		wp_die( 'O acesso à criação de posts é permitido somente para conexões identificadas em Minas Gerais. Não foi possível confirmar sua localização em Minas Gerais.', 'Acesso restrito', array( 'response' => 403 ) );
+	}
 }
 
 /** Reserva a tentativa sob bloqueio do banco, inclusive as recusadas pelo limite de uma hora. */
 function fafar_cemed_blog_submit( $content, $ip ) {
 	global $wpdb;
 	if ( ! $ip ) { return new WP_Error( 'ip', 'Não foi possível identificar sua conexão. Tente novamente mais tarde.' ); }
+	if ( ! fafar_cemed_ip_in_minas( $ip ) ) { return new WP_Error( 'location', 'O envio é permitido somente para conexões identificadas em Minas Gerais.' ); }
 	$hash = hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) );
 	$key = 'fafar_cemed_rate_' . $hash;
 	$lock = 'cemed_' . substr( $hash, 0, 40 );
 	if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock ) ) ) { return new WP_Error( 'busy', 'Tente novamente em instantes.' ); }
 	try {
 		$now = time();
-		$state = get_transient( $key );
+		// Releitura após adquirir o lock, sem estado antigo do cache de outra requisição.
+		wp_cache_delete( $key, 'options' );
+		$state = get_option( $key );
 		$state = is_array( $state ) ? $state : array();
+		if ( ( $state['expires_at'] ?? 0 ) <= $now ) { $state = array(); }
+		$state['expires_at'] = $now + DAY_IN_SECONDS;
 		if ( ( $state['blocked_until'] ?? 0 ) > $now ) { return new WP_Error( 'blocked', 'Limite de tentativas excedido. Tente novamente após 24 horas.' ); }
 		$attempts = array_values( array_filter( (array) ( $state['attempts'] ?? array() ), function ( $time ) use ( $now ) { return $time > $now - 600; } ) );
 		$attempts[] = $now;
 		$state['attempts'] = $attempts;
 		if ( count( $attempts ) > 2 ) {
 			$state['blocked_until'] = $now + DAY_IN_SECONDS;
-			set_transient( $key, $state, DAY_IN_SECONDS );
+			update_option( $key, $state, false );
 			return new WP_Error( 'blocked', 'Limite de tentativas excedido. Tente novamente após 24 horas.' );
 		}
 		if ( ( $state['last_post'] ?? 0 ) > $now - HOUR_IN_SECONDS ) {
-			set_transient( $key, $state, DAY_IN_SECONDS );
+			update_option( $key, $state, false );
 			return new WP_Error( 'rate', 'É permitido enviar um post por hora.' );
 		}
 		$plain = trim( wp_strip_all_tags( $content ) );
-		if ( '' === $plain ) { set_transient( $key, $state, DAY_IN_SECONDS ); return new WP_Error( 'empty', 'Escreva o conteúdo do post.' ); }
+		if ( '' === $plain ) { update_option( $key, $state, false ); return new WP_Error( 'empty', 'Escreva o conteúdo do post.' ); }
 		$category = fafar_cemed_content_category( 'blog-do-cemed', 'Blog do CEMED' );
 		$cemed = get_term_by( 'slug', 'cemed', 'category' );
 		if ( ! $category || ! $cemed ) { return new WP_Error( 'category', 'Não foi possível preparar o blog.' ); }
 		$weekday = (int) wp_date( 'N', $now, new DateTimeZone( 'America/Sao_Paulo' ) );
-		$publish = in_array( $weekday, array( 2, 4 ), true ) && fafar_cemed_ip_in_minas( $ip );
+		$publish = in_array( $weekday, array( 2, 4 ), true );
 		$post_id = wp_insert_post( wp_slash( array( 'post_type' => 'post', 'post_status' => $publish ? 'publish' : 'draft', 'post_title' => wp_trim_words( $plain, 12, '…' ), 'post_content' => wp_kses_post( $content ), 'post_author' => 0, 'post_category' => array( $cemed->term_id, $category ) ) ), true );
 		if ( is_wp_error( $post_id ) || ! $post_id ) { return new WP_Error( 'save', 'Não foi possível enviar o post. Tente novamente.' ); }
 		$state['last_post'] = $now;
-		set_transient( $key, $state, DAY_IN_SECONDS );
+		update_option( $key, $state, false );
 		return $publish ? 'published' : 'draft';
 	} finally {
 		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
 	}
+}
+
+/** Remove somente os registros de limite vencidos, sem guardar o IP original. */
+add_action( 'fafar_cemed_blog_cleanup', 'fafar_cemed_blog_cleanup' );
+function fafar_cemed_blog_cleanup() {
+	global $wpdb;
+	$cursor = 0;
+	do {
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT option_id, option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s AND option_id > %d ORDER BY option_id LIMIT 200", $wpdb->esc_like( 'fafar_cemed_rate_' ) . '%', $cursor ) );
+		foreach ( $rows as $row ) {
+			$cursor = (int) $row->option_id;
+			$state = maybe_unserialize( $row->option_value );
+			if ( ! is_array( $state ) || ( $state['expires_at'] ?? 0 ) > time() ) { continue; }
+			$lock = 'cemed_' . substr( substr( $row->option_name, strlen( 'fafar_cemed_rate_' ) ), 0, 40 );
+			if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) { continue; }
+			try {
+				wp_cache_delete( $row->option_name, 'options' );
+				$state = get_option( $row->option_name );
+				if ( is_array( $state ) && ( $state['expires_at'] ?? 0 ) <= time() ) { delete_option( $row->option_name ); }
+			} finally { $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); }
+		}
+	} while ( count( $rows ) === 200 );
 }

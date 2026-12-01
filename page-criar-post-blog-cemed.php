@@ -12,7 +12,7 @@ if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && isset( $_POST['fafar_cem
 get_header();
 ?>
 <header class="entry-header"><h1 class="entry-title">Criar post para o Blog do CEMED</h1></header>
-<p>Os posts enviados às terças e quintas-feiras de conexões identificadas em Minas Gerais são publicados. Em outros casos, ficam como rascunho para revisão. É permitido um envio por hora; mais de duas tentativas em dez minutos bloqueiam novos envios por 24 horas. O endereço IP é usado para aplicar esses limites e enviado ao serviço ipwho.is para consultar a localização aproximada.</p>
+<p>O acesso é permitido somente para conexões identificadas em Minas Gerais. Os posts enviados às terças e quintas-feiras são publicados; nos outros dias, ficam como rascunho para revisão. É permitido um envio por hora; mais de duas tentativas em dez minutos bloqueiam novos envios por 24 horas. O endereço IP é usado para aplicar esses limites e enviado ao serviço ipwho.is para consultar a localização aproximada.</p>
 <?php if ( is_wp_error( $result ) ) : ?><p class="fafar-cemed-message is-error" role="alert"><?php echo esc_html( $result->get_error_message() ); ?></p>
 <?php elseif ( 'published' === $result ) : ?><p class="fafar-cemed-message is-success" role="status">Seu post foi publicado.</p>
 <?php elseif ( 'draft' === $result ) : ?><p class="fafar-cemed-message is-success" role="status">Seu post foi salvo para revisão.</p><?php endif; ?>
