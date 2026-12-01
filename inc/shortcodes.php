@@ -19,6 +19,7 @@ function get_secondary_menu() {
 	return isset( $locations['secondary_menu'] ) ? $locations['secondary_menu'] : get_institucional_menu();
 }
 function get_menu_by_current_content() {
+	if ( is_page( array( 'blog-cemed', 'cemed-perguntas-e-respostas', 'criar-post-blog-cemed' ) ) ) { return 'cemed'; }
 	if ( is_singular() ) {
 		$categories = get_the_category();
 		if ( ! empty( $categories ) ) { return $categories[0]->slug; }

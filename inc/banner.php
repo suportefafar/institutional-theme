@@ -11,6 +11,7 @@ function fafar_banner_default() {
 }
 
 function fafar_banner_category() {
+	if ( is_page( array( 'blog-cemed', 'cemed-perguntas-e-respostas', 'criar-post-blog-cemed' ) ) ) { return get_category_by_slug( 'cemed' ); }
 	$category = institutional_fafar_get_category();
 	if ( ! $category && ! is_home() && is_singular() ) {
 		$alias = get_the_author_meta( 'user_nicename', get_queried_object()->post_author );

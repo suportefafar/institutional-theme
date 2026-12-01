@@ -481,6 +481,8 @@ function fafar_cemed_publish_answer( $question_id, $public_title, $public_questi
 	if ( ! $category_id ) {
 		return new WP_Error( 'category', 'A categoria cemed não está disponível.' );
 	}
+	$answer_category_id = fafar_cemed_content_category( 'perguntas-e-respostas-cemed', 'Perguntas e Respostas' );
+	if ( ! $answer_category_id ) { return new WP_Error( 'category', 'Não foi possível preparar a categoria de perguntas e respostas.' ); }
 
 	$existing_id = absint( get_post_meta( $question_id, '_cemed_public_post_id', true ) );
 	if ( $existing_id ) {
@@ -494,7 +496,7 @@ function fafar_cemed_publish_answer( $question_id, $public_title, $public_questi
 		'post_status'    => 'publish',
 		'post_title'     => $public_title,
 		'post_content'   => fafar_cemed_public_answer_content( $public_question, $answer ),
-		'post_category'  => array( $category_id ),
+		'post_category'  => array( $category_id, $answer_category_id ),
 		'comment_status' => 'open',
 		'ping_status'    => 'closed',
 	);
