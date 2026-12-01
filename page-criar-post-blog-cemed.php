@@ -19,6 +19,6 @@ get_header();
 	<?php wp_nonce_field( 'fafar_cemed_blog_submit' ); ?>
 	<label for="cemed_blog_content">Conteúdo do post</label>
 	<?php wp_editor( $content, 'cemed_blog_content', array( 'media_buttons' => false, 'textarea_rows' => 14, 'teeny' => true ) ); ?>
-	<p><button class="ffds-btn ffds-btn-primary" type="submit" name="fafar_cemed_blog_submit" value="1">Enviar post</button></p>
+	<p style="margin-top:var(--space-4)"><button class="ffds-btn ffds-btn-primary" type="submit" name="fafar_cemed_blog_submit" value="1">Enviar post</button></p>
 </form>
 <?php get_footer();
