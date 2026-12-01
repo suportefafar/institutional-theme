@@ -23,10 +23,10 @@ function fafar_cemed_setup_publications() {
 	wp_cache_delete( 'fafar_cemed_publications_v3', 'options' );
 	wp_cache_delete( 'notoptions', 'options' );
 	if ( get_option( 'fafar_cemed_publications_v3' ) ) { return; }
-	$blog = fafar_cemed_content_category( 'blog-do-cemed', 'Blog do CEMED' );
+	$blog = fafar_cemed_content_category( 'blog-do-cemed', 'Blog do Cemed' );
 	$answers = fafar_cemed_content_category( 'perguntas-e-respostas-cemed', 'Perguntas e Respostas' );
 	if ( ! $blog || ! $answers ) { return; }
-	$pages = array( 'blog-cemed' => 'Blog do CEMED', 'cemed-perguntas-e-respostas' => 'Perguntas e Respostas', 'criar-post-blog-cemed' => 'Criar post para o Blog do CEMED' );
+	$pages = array( 'blog-cemed' => 'Blog do Cemed', 'cemed-perguntas-e-respostas' => 'Perguntas e Respostas', 'criar-post-blog-cemed' => 'Criar post para o Blog do Cemed' );
 	foreach ( $pages as $slug => $title ) {
 		$page = get_page_by_path( $slug, OBJECT, 'page' );
 		if ( ! $page ) {
@@ -37,7 +37,7 @@ function fafar_cemed_setup_publications() {
 	$menu = wp_get_nav_menu_object( 'cemed' );
 	if ( ! $menu ) { return; }
 	$items = (array) wp_get_nav_menu_items( $menu->term_id );
-	foreach ( array( 'blog-cemed' => 'Blog do CEMED', 'cemed-perguntas-e-respostas' => 'Perguntas e Respostas' ) as $slug => $title ) {
+	foreach ( array( 'blog-cemed' => 'Blog do Cemed', 'cemed-perguntas-e-respostas' => 'Perguntas e Respostas' ) as $slug => $title ) {
 		$page = get_page_by_path( $slug, OBJECT, 'page' );
 		$found = false;
 		foreach ( $items as $item ) {
@@ -137,7 +137,7 @@ function fafar_cemed_blog_submit( $content, $ip ) {
 		}
 		$plain = trim( wp_strip_all_tags( $content ) );
 		if ( '' === $plain ) { update_option( $key, $state, false ); return new WP_Error( 'empty', 'Escreva o conteúdo do post.' ); }
-		$category = fafar_cemed_content_category( 'blog-do-cemed', 'Blog do CEMED' );
+		$category = fafar_cemed_content_category( 'blog-do-cemed', 'Blog do Cemed' );
 		$cemed = get_term_by( 'slug', 'cemed', 'category' );
 		if ( ! $category || ! $cemed ) { return new WP_Error( 'category', 'Não foi possível preparar o blog.' ); }
 		$weekday = (int) wp_date( 'N', $now, new DateTimeZone( 'America/Sao_Paulo' ) );

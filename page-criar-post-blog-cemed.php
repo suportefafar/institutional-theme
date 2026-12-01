@@ -11,7 +11,7 @@ if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && isset( $_POST['fafar_cem
 }
 get_header();
 ?>
-<header class="entry-header"><h1 class="entry-title">Criar post para o Blog do CEMED</h1></header>
+<header class="entry-header"><h1 class="entry-title">Criar post para o Blog do Cemed</h1></header>
 <?php if ( is_wp_error( $result ) ) : ?><p class="fafar-cemed-message is-error" role="alert"><?php echo esc_html( $result->get_error_message() ); ?></p>
 <?php elseif ( 'published' === $result ) : ?><p class="fafar-cemed-message is-success" role="status">Seu post foi publicado.</p>
 <?php elseif ( 'draft' === $result ) : ?><p class="fafar-cemed-message is-success" role="status">Seu post foi salvo para revisão.</p><?php endif; ?>
