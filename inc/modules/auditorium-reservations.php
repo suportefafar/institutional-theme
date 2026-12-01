@@ -186,6 +186,29 @@ function fafar_auditorium_api_payload( $data ) {
 	);
 }
 
+/** Notifica os setores quando a intranet confirma o recebimento. */
+function fafar_auditorium_notify_sectors( $post_id, $data ) {
+	$lines = array();
+	foreach ( $data['occurrences'] as $occurrence ) {
+		$lines[] = esc_html( $occurrence['date'] . ' — ' . $occurrence['start_time'] . ' às ' . $occurrence['end_time'] );
+	}
+	$body = '<p>Uma solicitação de reserva do auditório foi recebida e aguarda avaliação.</p>'
+		. '<p>Protocolo: ' . esc_html( $post_id ) . '<br>Evento: ' . esc_html( $data['description'] )
+		. '<br>Solicitante: ' . esc_html( $data['applicant_name'] )
+		. '<br>E-mail: ' . esc_html( $data['applicant_email'] )
+		. '<br>Telefone: ' . esc_html( $data['applicant_phone'] ) . '</p>'
+		. '<p>Datas e horários:</p><ul><li>' . implode( '</li><li>', $lines ) . '</li></ul>';
+	$sent = wp_mail(
+		array( 'suporte@farmacia.ufmg.br', 'apoiologistico@farmacia.ufmg.br' ),
+		'Nova solicitação de reserva do auditório — protocolo ' . $post_id,
+		$body,
+		array( 'Content-Type: text/html; charset=UTF-8' )
+	);
+	if ( ! $sent ) {
+		error_log( '[Auditório] Falha ao notificar os setores sobre o protocolo ' . $post_id );
+	}
+}
+
 function fafar_auditorium_check_availability( $occurrences ) {
 	$body = wp_json_encode( array( 'occurrences' => $occurrences ) );
 	$response = fafar_auditorium_api_request( fafar_auditorium_api_url( '/availability' ), $body );
@@ -293,6 +316,7 @@ function fafar_auditorium_ajax_submit() {
 	$state['request_id'] = sanitize_text_field( $result['request_id'] ?? '' );
 	$state['updated_at'] = current_time( 'mysql' );
 	fafar_auditorium_save_state( $post_id, $state );
+	fafar_auditorium_notify_sectors( $post_id, $normalized );
 	wp_send_json_success( array( 'submission_id' => $post_id, 'message' => 'Solicitação enviada com sucesso. Protocolo ' . $post_id . '.' ) );
 }
 
@@ -331,6 +355,10 @@ function fafar_auditorium_admin_retry() {
 			$state['status'] = 'sent';
 			$state['reservations'] = $result['data']['reservations'];
 			$state['request_id'] = sanitize_text_field( $result['request_id'] ?? '' );
+			$data = get_post_meta( $post_id, '_fafar_aud_data', true );
+			if ( is_array( $data ) ) {
+				fafar_auditorium_notify_sectors( $post_id, $data );
+			}
 		} else {
 			$retry_error = $result['error']['code'] ?? 'unexpected_response';
 			$state['status'] = 'availability_conflict' === $retry_error ? 'unavailable' : ( 'request_in_progress' === $retry_error ? 'retry_required' : 'failed' );
