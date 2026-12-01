@@ -40,7 +40,7 @@ foreach ( array( 'notify_post_author', 'notify_moderator', 'comment_notification
 }
 
 $recipients = fafar_cemed_comment_notification_recipients( array( 'author@example.test' ), 100 );
-check( array( 'author@example.test', 'sim.cemedufmg@gmail.com' ) === $recipients, 'Cemed recipient was not appended.' );
+check( array( 'author@example.test', 'cemed.ufmg@gmail.com' ) === $recipients, 'Cemed recipient was not appended.' );
 $recipients = fafar_cemed_comment_notification_recipients( array( 'SIM.CEMEDUFMG@GMAIL.COM' ), 100 );
 check( 1 === count( $recipients ), 'Cemed recipient was duplicated.' );
 check( array( 'author@example.test' ) === fafar_cemed_comment_notification_recipients( array( 'author@example.test' ), 102 ), 'Non-Cemed post received the Cemed recipient.' );

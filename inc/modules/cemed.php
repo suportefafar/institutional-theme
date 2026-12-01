@@ -85,7 +85,7 @@ function fafar_cemed_comment_notification_recipients( $emails, $comment_id ) {
 	if ( ! is_array( $emails ) || ! fafar_cemed_comment_targets_notification( $comment_id ) ) {
 		return $emails;
 	}
-	$recipient = 'sim.cemedufmg@gmail.com';
+	$recipient = 'cemed.ufmg@gmail.com';
 	foreach ( $emails as $email ) {
 		if ( 0 === strcasecmp( trim( (string) $email ), $recipient ) ) {
 			return $emails;
