@@ -28,7 +28,6 @@ get_header();
 				<h2>Solicitação de informação — Cemed UFMG</h2>
 				<p>O Serviço de Informação sobre Medicamentos (SIM) do Cemed é um serviço gratuito e tem o objetivo de esclarecer dúvidas relacionadas a medicamentos para promoção do seu uso correto. Nossas orientações não substituem uma consulta ou avaliação presencial com um profissional de saúde.</p>
 				<p>Para que possamos atender a sua solicitação, pedimos que preencha o formulário a seguir, apresentando as informações de maneira clara e detalhada. Seus dados pessoais e de contato serão tratados de maneira confidencial. Após a resposta, a pergunta poderá ser revisada pela equipe e publicada sem esses dados, junto com a resposta, em uma página aberta a comentários.</p>
-				<p>Evite incluir nomes, documentos ou outros dados que identifiquem pacientes no texto da pergunta.</p>
 				<p class="fafar-cemed-alert"><strong>Atenção:</strong> não emitimos pareceres técnicos para fins judiciais e não atendemos solicitações relativas a monografias, dissertações, teses ou outros trabalhos acadêmicos ou similares.</p>
 				<?php if ( is_wp_error( $result ) ) : ?>
 					<p class="fafar-cemed-message is-error" role="alert"><?php echo esc_html( $result->get_error_message() ); ?></p>
