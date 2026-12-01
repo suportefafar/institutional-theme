@@ -328,7 +328,7 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 										<p class="fafar-cemed-help">Revise o texto antes de publicar. Nome, CPF, e-mail e outros dados pessoais não devem aparecer.</p>
 										<label for="cemed-resposta-<?php echo esc_attr( $question_id ); ?>">Resposta</label>
 										<?php wp_editor( $answer, 'cemed-resposta-' . $question_id, array( 'textarea_name' => 'cemed_resposta', 'textarea_rows' => 12, 'media_buttons' => false, 'quicktags' => false, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link', 'toolbar2' => '', 'menubar' => false ) ) ); ?>
-											<p class="fafar-cemed-help">Salvar rascunho registra os campos preenchidos. Responder ao usuário envia a pergunta e a resposta por e-mail, sem criar um post. Publicar cria ou atualiza o post com comentários abertos e envia os links da resposta e da avaliação.</p>
+											<p class="fafar-cemed-help">"Salvar rascunho" registra os campos preenchidos. "Responder ao usuário" envia a pergunta e a resposta por e-mail, sem criar um post. "Publicar resposta" cria ou atualiza o post com comentários abertos e envia os links da resposta e da avaliação por e-mail.</p>
 										<div class="fafar-cemed-manage-actions">
 							<button <?php echo ! empty( $fafar_cemed_admin ) ? 'class="button"' : ''; ?> type="submit" name="cemed_action" value="draft">Salvar rascunho</button>
 							<button <?php echo ! empty( $fafar_cemed_admin ) ? 'class="button"' : ''; ?> type="submit" name="cemed_action" value="respond_user">Responder ao Usuário</button>
