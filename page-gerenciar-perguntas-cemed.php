@@ -305,12 +305,6 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 										<input type="hidden" name="fafar_cemed_manage_action" value="save">
 										<input type="hidden" name="cemed_question_id" value="<?php echo esc_attr( $question_id ); ?>">
 										<input type="hidden" name="cemed_page_number" value="<?php echo esc_attr( $page_number ); ?>">
-						<label for="cemed-public-title-<?php echo esc_attr( $question_id ); ?>">Título da publicação</label>
-						<input id="cemed-public-title-<?php echo esc_attr( $question_id ); ?>" name="cemed_public_title" type="text" maxlength="200" value="<?php echo esc_attr( $public_title ); ?>">
-										<label for="cemed-public-question-<?php echo esc_attr( $question_id ); ?>">Pergunta para publicação (Revise este texto antes de publicar. O nome, o CPF, o e-mail e os demais campos pessoais não entram no post)</label>
-										<?php wp_editor( $public_question, 'cemed-public-question-' . $question_id, array( 'textarea_name' => 'cemed_public_question', 'textarea_rows' => 5, 'media_buttons' => false, 'quicktags' => false, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link', 'toolbar2' => '', 'menubar' => false ) ) ); ?>
-										<label for="cemed-resposta-<?php echo esc_attr( $question_id ); ?>">Resposta</label>
-										<?php wp_editor( $answer, 'cemed-resposta-' . $question_id, array( 'textarea_name' => 'cemed_resposta', 'textarea_rows' => 12, 'media_buttons' => false, 'quicktags' => false, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link', 'toolbar2' => '', 'menubar' => false ) ) ); ?>
 						<div class="fafar-cemed-manage-field">
 							<span class="fafar-cemed-label" id="cemed-classificacao-label-<?php echo esc_attr( $question_id ); ?>">Classifique a solicitação (se necessário, mais de uma opção pode ser selecionada):</span>
 							<div class="fafar-cemed-choices is-stacked" role="group" aria-labelledby="cemed-classificacao-label-<?php echo esc_attr( $question_id ); ?>">
@@ -327,6 +321,12 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 							<div data-cemed-additional-other <?php echo in_array( 'Outro', $additional_types, true ) ? '' : 'hidden'; ?>><label for="cemed-informacao-adicional-outro-<?php echo esc_attr( $question_id ); ?>">Outro tipo de informação</label><input id="cemed-informacao-adicional-outro-<?php echo esc_attr( $question_id ); ?>" name="cemed_informacao_adicional_outro" type="text" maxlength="1200" value="<?php echo esc_attr( $additional_types_other ); ?>"></div>
 						</div>
 						<div data-cemed-additional-details <?php echo 'Sim' === $additional_needed ? '' : 'hidden'; ?>><label for="cemed-informacoes-adicionais-detalhes-<?php echo esc_attr( $question_id ); ?>">Quais as informações adicionais foram solicitadas?</label><p class="fafar-cemed-help">Transcrever as informações adicionais solicitadas e as respostas obtidas.</p><textarea id="cemed-informacoes-adicionais-detalhes-<?php echo esc_attr( $question_id ); ?>" name="cemed_informacoes_adicionais_detalhes" rows="4" maxlength="10000"><?php echo esc_textarea( $additional_details ); ?></textarea></div>
+						<label for="cemed-public-title-<?php echo esc_attr( $question_id ); ?>">Título da publicação</label>
+						<input id="cemed-public-title-<?php echo esc_attr( $question_id ); ?>" name="cemed_public_title" type="text" maxlength="200" value="<?php echo esc_attr( $public_title ); ?>">
+										<label for="cemed-public-question-<?php echo esc_attr( $question_id ); ?>">Pergunta para publicação (Revise este texto antes de publicar. O nome, o CPF, o e-mail e os demais campos pessoais não entram no post)</label>
+										<?php wp_editor( $public_question, 'cemed-public-question-' . $question_id, array( 'textarea_name' => 'cemed_public_question', 'textarea_rows' => 5, 'media_buttons' => false, 'quicktags' => false, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link', 'toolbar2' => '', 'menubar' => false ) ) ); ?>
+										<label for="cemed-resposta-<?php echo esc_attr( $question_id ); ?>">Resposta</label>
+										<?php wp_editor( $answer, 'cemed-resposta-' . $question_id, array( 'textarea_name' => 'cemed_resposta', 'textarea_rows' => 12, 'media_buttons' => false, 'quicktags' => false, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link', 'toolbar2' => '', 'menubar' => false ) ) ); ?>
 											<p class="fafar-cemed-help">Salvar rascunho registra os campos preenchidos. Responder ao usuário envia a pergunta e a resposta por e-mail, sem criar um post. Publicar cria ou atualiza o post com comentários abertos e envia os links da resposta e da avaliação. No dev, o envio real é desativado.</p>
 										<div class="fafar-cemed-manage-actions">
 							<button <?php echo ! empty( $fafar_cemed_admin ) ? 'class="button"' : ''; ?> type="submit" name="cemed_action" value="draft">Salvar rascunho</button>
