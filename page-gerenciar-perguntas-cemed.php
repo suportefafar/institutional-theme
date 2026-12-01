@@ -194,7 +194,7 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 					$additional_types_other = get_post_meta( $question_id, '_cemed_informacao_adicional_outro', true );
 					$additional_details = get_post_meta( $question_id, '_cemed_informacoes_adicionais_detalhes', true );
 						$public_question = get_post_meta( $question_id, '_cemed_public_question', true );
-						$public_question = is_string( $public_question ) && '' !== $public_question ? $public_question : get_the_content( null, false );
+						$public_question = is_string( $public_question ) ? $public_question : '';
 						$public_post_id = absint( get_post_meta( $question_id, '_cemed_public_post_id', true ) );
 						$public_title = get_post_meta( $question_id, '_cemed_public_title', true );
 						$public_title = is_string( $public_title ) ? $public_title : '';
