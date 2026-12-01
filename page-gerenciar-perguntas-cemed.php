@@ -323,7 +323,7 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 										<h3>Informações para publicação</h3>
 						<label for="cemed-public-title-<?php echo esc_attr( $question_id ); ?>">Título da publicação</label>
 						<input id="cemed-public-title-<?php echo esc_attr( $question_id ); ?>" name="cemed_public_title" type="text" maxlength="200" value="<?php echo esc_attr( $public_title ); ?>">
-										<label for="cemed-public-question-<?php echo esc_attr( $question_id ); ?>">Pergunta para publicação</label>
+										<label for="cemed-public-question-<?php echo esc_attr( $question_id ); ?>">Pergunta para publicação (Revise este texto antes de publicar. O nome, o CPF, o e-mail e os demais campos pessoais não entram no post)</label>
 										<?php wp_editor( $public_question, 'cemed-public-question-' . $question_id, array( 'textarea_name' => 'cemed_public_question', 'textarea_rows' => 5, 'media_buttons' => false, 'quicktags' => false, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link', 'toolbar2' => '', 'menubar' => false ) ) ); ?>
 										<p class="fafar-cemed-help">Revise o texto antes de publicar. Nome, CPF, e-mail e outros dados pessoais não devem aparecer.</p>
 										<label for="cemed-resposta-<?php echo esc_attr( $question_id ); ?>">Resposta</label>
