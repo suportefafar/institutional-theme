@@ -42,9 +42,9 @@ function fafar_cemed_documentation_page() {
 		<p>Em <a href="<?php echo esc_url( admin_url( 'admin.php?page=cemed-relatorios' ) ); ?>">Relatórios</a>, combine os filtros opcionais de data de recebimento, ano e tema. Gere o PDF com os dados e estatísticas ou baixe o CSV com as perguntas individuais. Ao combinar ano e datas, o resultado considera a interseção dos períodos.</p>
 		<h2>3. Criar um post para o blog</h2>
 		<ol>
-			<li>Acesse <a href="<?php echo esc_url( home_url( '/criar-post-blog-cemed/' ) ); ?>">Criar post para o Blog do Cemed</a> usando uma conexão identificada em Minas Gerais. Caso não seja possível confirmar a localização, o acesso é recusado.</li>
-			<li>Escreva e formate o conteúdo no editor e clique em <strong>Enviar post</strong>. O título é formado automaticamente a partir das primeiras palavras do texto.</li>
-			<li>Às terças e quintas-feiras, conforme o horário de São Paulo, o post é publicado imediatamente. Nos demais dias, ele é salvo como rascunho para revisão no painel do WordPress.</li>
+			<li>Acesse <a href="<?php echo esc_url( home_url( '/criar-post-blog-cemed/' ) ); ?>">Criar post para o Blog do Cemed</a> usando uma conexão identificada no Brasil. Conexões de outros países ou com localização não confirmada são redirecionadas à página inicial.</li>
+			<li>Preencha o título, escreva e formate o conteúdo no editor e clique em <strong>Enviar post</strong>.</li>
+			<li>Posts enviados de Minas Gerais às terças e quintas-feiras, conforme o horário de São Paulo, são publicados imediatamente. Em outros dias ou quando enviados de outro estado brasileiro, são salvos como rascunho para revisão no painel do WordPress.</li>
 			<li>Confira a mensagem exibida após o envio. As publicações aparecem no <a href="<?php echo esc_url( home_url( '/blog-cemed/' ) ); ?>">Blog do Cemed</a>; os rascunhos podem ser revisados em <a href="<?php echo esc_url( admin_url( 'edit.php?post_status=draft&post_type=post' ) ); ?>">Posts → Rascunhos</a>.</li>
 		</ol>
 		<p>É permitido enviar um post por hora por conexão. Mais de duas tentativas em dez minutos bloqueiam novas tentativas por 24 horas.</p>

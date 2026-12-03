@@ -84,34 +84,41 @@ function fafar_cemed_visitor_ip() {
 	return filter_var( $remote, FILTER_VALIDATE_IP ) ? inet_ntop( inet_pton( $remote ) ) : '';
 }
 
-function fafar_cemed_ip_in_minas( $ip ) {
+/** Retorna país e estado confirmados, ou false quando a localização é desconhecida. */
+function fafar_cemed_ip_location( $ip ) {
 	if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) { return false; }
-	$key = 'fafar_cemed_geo_' . hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) );
+	$key = 'fafar_cemed_geo_v2_' . hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) );
 	$cached = get_transient( $key );
-	if ( is_array( $cached ) && isset( $cached['allowed'] ) ) { return true === $cached['allowed']; }
+	if ( is_array( $cached ) && isset( $cached['country'], $cached['region'] ) ) { return $cached; }
 	$response = wp_remote_get( 'https://ipwho.is/' . rawurlencode( $ip ), array( 'timeout' => 5, 'redirection' => 0 ) );
 	if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) { return false; }
 	$data = json_decode( wp_remote_retrieve_body( $response ), true );
 	if ( ! is_array( $data ) || true !== ( $data['success'] ?? false ) ) { return false; }
-	$allowed = 'BR' === ( $data['country_code'] ?? '' ) && 'MG' === ( $data['region_code'] ?? '' );
-	set_transient( $key, array( 'allowed' => $allowed ), 15 * MINUTE_IN_SECONDS );
-	return $allowed;
+	$country = $data['country_code'] ?? '';
+	$region = $data['region_code'] ?? '';
+	if ( ! is_string( $country ) || ! preg_match( '/^[A-Z]{2}$/D', $country ) || ! is_string( $region ) ) { return false; }
+	$location = array( 'country' => $country, 'region' => $region );
+	set_transient( $key, $location, 15 * MINUTE_IN_SECONDS );
+	return $location;
 }
 
 add_action( 'template_redirect', 'fafar_cemed_blog_access', 0 );
 function fafar_cemed_blog_access() {
 	if ( ! is_page( 'criar-post-blog-cemed' ) ) { return; }
 	nocache_headers();
-	if ( ! fafar_cemed_ip_in_minas( fafar_cemed_visitor_ip() ) ) {
-		wp_die( 'O acesso à criação de posts é permitido somente para conexões identificadas em Minas Gerais. Não foi possível confirmar sua localização em Minas Gerais.', 'Acesso restrito', array( 'response' => 403 ) );
+	$location = fafar_cemed_ip_location( fafar_cemed_visitor_ip() );
+	if ( ! $location || 'BR' !== $location['country'] ) {
+		wp_safe_redirect( home_url( '/' ), 302 );
+		exit;
 	}
 }
 
 /** Reserva a tentativa sob bloqueio do banco, inclusive as recusadas pelo limite de uma hora. */
-function fafar_cemed_blog_submit( $content, $ip ) {
+function fafar_cemed_blog_submit( $title, $content, $ip ) {
 	global $wpdb;
 	if ( ! $ip ) { return new WP_Error( 'ip', 'Não foi possível identificar sua conexão. Tente novamente mais tarde.' ); }
-	if ( ! fafar_cemed_ip_in_minas( $ip ) ) { return new WP_Error( 'location', 'O envio é permitido somente para conexões identificadas em Minas Gerais.' ); }
+	$location = fafar_cemed_ip_location( $ip );
+	if ( ! $location || 'BR' !== $location['country'] ) { return new WP_Error( 'location', 'Não foi possível enviar o post.' ); }
 	$hash = hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) );
 	$key = 'fafar_cemed_rate_' . $hash;
 	$lock = 'cemed_' . substr( $hash, 0, 40 );
@@ -138,14 +145,16 @@ function fafar_cemed_blog_submit( $content, $ip ) {
 			update_option( $key, $state, false );
 			return new WP_Error( 'rate', 'É permitido enviar um post por hora.' );
 		}
+		$title = sanitize_text_field( $title );
+		if ( '' === $title ) { update_option( $key, $state, false ); return new WP_Error( 'empty_title', 'Escreva o título do post.' ); }
 		$plain = trim( wp_strip_all_tags( $content ) );
 		if ( '' === $plain ) { update_option( $key, $state, false ); return new WP_Error( 'empty', 'Escreva o conteúdo do post.' ); }
 		$category = fafar_cemed_content_category( 'blog-do-cemed', 'Blog do Cemed' );
 		$cemed = get_term_by( 'slug', 'cemed', 'category' );
 		if ( ! $category || ! $cemed ) { return new WP_Error( 'category', 'Não foi possível preparar o blog.' ); }
 		$weekday = (int) wp_date( 'N', $now, new DateTimeZone( 'America/Sao_Paulo' ) );
-		$publish = in_array( $weekday, array( 2, 4 ), true );
-		$post_id = wp_insert_post( wp_slash( array( 'post_type' => 'post', 'post_status' => $publish ? 'publish' : 'draft', 'post_title' => wp_trim_words( $plain, 12, '…' ), 'post_content' => wp_kses_post( $content ), 'post_author' => 0, 'post_category' => array( $cemed->term_id, $category ) ) ), true );
+		$publish = 'MG' === $location['region'] && in_array( $weekday, array( 2, 4 ), true );
+		$post_id = wp_insert_post( wp_slash( array( 'post_type' => 'post', 'post_status' => $publish ? 'publish' : 'draft', 'post_title' => $title, 'post_content' => wp_kses_post( $content ), 'post_author' => 0, 'post_category' => array( $cemed->term_id, $category ) ) ), true );
 		if ( is_wp_error( $post_id ) || ! $post_id ) { return new WP_Error( 'save', 'Não foi possível enviar o post. Tente novamente.' ); }
 		$state['last_post'] = $now;
 		update_option( $key, $state, false );
