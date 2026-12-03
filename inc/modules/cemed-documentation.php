@@ -47,6 +47,7 @@ function fafar_cemed_documentation_page() {
 			<li>Posts enviados de Minas Gerais às terças e quintas-feiras, conforme o horário de São Paulo, são publicados imediatamente. Em outros dias ou quando enviados de outro estado brasileiro, são salvos como rascunho para revisão no painel do WordPress.</li>
 			<li>Confira a mensagem exibida após o envio. As publicações aparecem no <a href="<?php echo esc_url( home_url( '/blog-cemed/' ) ); ?>">Blog do Cemed</a>; os rascunhos podem ser revisados em <a href="<?php echo esc_url( admin_url( 'edit.php?post_status=draft&post_type=post' ) ); ?>">Posts → Rascunhos</a>.</li>
 		</ol>
+		<p>Quando um post fica como rascunho, a equipe é notificada em <a href="mailto:cemed.ufmg@gmail.com">cemed.ufmg@gmail.com</a>, com os motivos e um link para revisão.</p>
 		<p>É permitido enviar um post por hora por conexão. Mais de duas tentativas em dez minutos bloqueiam novas tentativas por 24 horas.</p>
 	</div>
 	<?php

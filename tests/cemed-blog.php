@@ -36,6 +36,9 @@ try {
 	$sp_posts = get_posts( array( 'post_type' => 'post', 'post_status' => 'draft', 'title' => $marker . ' SP', 'numberposts' => -1 ) );
 	cemed_assert( 1 === count( $sp_posts ), 'Rascunho de SP não encontrado' );
 	$ids[] = $sp_posts[0]->ID;
+	$reasons = get_post_meta( $sp_posts[0]->ID, '_cemed_blog_draft_reasons', true );
+	cemed_assert( count( $reasons ) === 1 && false !== strpos( $reasons[0], 'Minas Gerais' ), 'Motivo de localização incorreto' );
+	cemed_assert( 'suppressed_non_production' === get_post_meta( $sp_posts[0]->ID, '_cemed_blog_draft_notification', true )['status'], 'Desenvolvimento não deve enviar e-mail' );
 	delete_option( $rate_key );
 	$country = 'US'; delete_transient( $geo_key );
 	foreach ( array( 'GET', 'POST' ) as $method ) {
@@ -67,6 +70,14 @@ try {
 	cemed_assert( 'draft' === fafar_cemed_blog_submit( $marker . ' rascunho', 'Conteúdo', $ip ), 'Quarta deve salvar rascunho' );
 	$created = get_posts( array( 'post_type' => 'post', 'post_status' => 'draft', 'title' => $marker . ' rascunho', 'numberposts' => -1 ) );
 	$ids = array_merge( $ids, wp_list_pluck( $created, 'ID' ) );
+	$reasons = get_post_meta( $created[0]->ID, '_cemed_blog_draft_reasons', true );
+	cemed_assert( count( $reasons ) === 1 && false !== strpos( $reasons[0], 'terça' ), 'Motivo de dia incorreto' );
+	delete_option( $rate_key ); $region = 'SP'; delete_transient( $geo_key );
+	cemed_assert( 'draft' === fafar_cemed_blog_submit( $marker . ' ambos', 'Conteúdo', $ip ), 'SP na quarta deve salvar rascunho' );
+	$both = get_posts( array( 'post_type' => 'post', 'post_status' => 'draft', 'title' => $marker . ' ambos', 'numberposts' => -1 ) );
+	$ids = array_merge( $ids, wp_list_pluck( $both, 'ID' ) );
+	cemed_assert( 2 === count( get_post_meta( $both[0]->ID, '_cemed_blog_draft_reasons', true ) ), 'Os dois motivos devem ser registrados' );
+	$region = 'MG'; delete_transient( $geo_key );
 	delete_option( $rate_key ); $weekday = '4';
 	cemed_assert( 'published' === fafar_cemed_blog_submit( $marker . ' quinta', 'Conteúdo', $ip ), 'MG na quinta deve publicar' );
 	$created = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'title' => $marker . ' quinta', 'numberposts' => -1 ) );

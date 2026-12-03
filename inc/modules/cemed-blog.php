@@ -113,6 +113,33 @@ function fafar_cemed_blog_access() {
 	}
 }
 
+/** Notifica a equipe sobre rascunhos, com novas tentativas em caso de falha. */
+add_action( 'fafar_cemed_blog_retry_draft_notification', 'fafar_cemed_blog_notify_draft' );
+function fafar_cemed_blog_notify_draft( $post_id ) {
+	$post = get_post( $post_id );
+	$reasons = get_post_meta( $post_id, '_cemed_blog_draft_reasons', true );
+	if ( ! $post || 'post' !== $post->post_type || 'draft' !== $post->post_status || ! is_array( $reasons ) || ! $reasons ) { return; }
+	$state = get_post_meta( $post_id, '_cemed_blog_draft_notification', true );
+	$state = is_array( $state ) ? $state : array();
+	if ( 'sent' === ( $state['status'] ?? '' ) ) { return; }
+	if ( ! fafar_cemed_email_delivery_enabled() ) {
+		update_post_meta( $post_id, '_cemed_blog_draft_notification', array( 'status' => 'suppressed_non_production', 'updated_at' => current_time( 'mysql' ) ) );
+		return;
+	}
+	$items = '';
+	foreach ( $reasons as $reason ) { $items .= '<li>' . esc_html( $reason ) . '</li>'; }
+	$body = '<p>Um post enviado ao Blog do Cemed foi salvo como rascunho e precisa de revisão.</p><p><strong>Título:</strong> ' . esc_html( $post->post_title ) . '</p><p><strong>Motivos:</strong></p><ul>' . $items . '</ul><p><a href="' . esc_url( admin_url( 'post.php?post=' . absint( $post_id ) . '&action=edit' ) ) . '">Revisar o rascunho</a></p>';
+	$sent = wp_mail( 'cemed.ufmg@gmail.com', 'Cemed/UFMG — post aguardando revisão', $body, array( 'Content-Type: text/html; charset=UTF-8' ) );
+	$attempts = absint( $state['attempts'] ?? 0 ) + 1;
+	update_post_meta( $post_id, '_cemed_blog_draft_notification', array( 'status' => $sent ? 'sent' : 'failed', 'attempts' => $attempts, 'updated_at' => current_time( 'mysql' ) ) );
+	if ( $sent ) { return; }
+	error_log( sprintf( '[Cemed] Email delivery failed for blog draft #%d.', absint( $post_id ) ) );
+	if ( $attempts < 5 && ! wp_next_scheduled( 'fafar_cemed_blog_retry_draft_notification', array( absint( $post_id ) ) ) ) {
+		$delays = array( 5 * MINUTE_IN_SECONDS, 15 * MINUTE_IN_SECONDS, HOUR_IN_SECONDS, 4 * HOUR_IN_SECONDS );
+		wp_schedule_single_event( time() + $delays[ $attempts - 1 ], 'fafar_cemed_blog_retry_draft_notification', array( absint( $post_id ) ) );
+	}
+}
+
 /** Reserva a tentativa sob bloqueio do banco, inclusive as recusadas pelo limite de uma hora. */
 function fafar_cemed_blog_submit( $title, $content, $ip ) {
 	global $wpdb;
@@ -156,12 +183,19 @@ function fafar_cemed_blog_submit( $title, $content, $ip ) {
 		$publish = 'MG' === $location['region'] && in_array( $weekday, array( 2, 4 ), true );
 		$post_id = wp_insert_post( wp_slash( array( 'post_type' => 'post', 'post_status' => $publish ? 'publish' : 'draft', 'post_title' => $title, 'post_content' => wp_kses_post( $content ), 'post_author' => 0, 'post_category' => array( $cemed->term_id, $category ) ) ), true );
 		if ( is_wp_error( $post_id ) || ! $post_id ) { return new WP_Error( 'save', 'Não foi possível enviar o post. Tente novamente.' ); }
+		if ( ! $publish ) {
+			$reasons = array();
+			if ( 'MG' !== $location['region'] ) { $reasons[] = $location['region'] ? 'A conexão não foi identificada em Minas Gerais.' : 'Não foi possível identificar o estado da conexão como Minas Gerais.'; }
+			if ( ! in_array( $weekday, array( 2, 4 ), true ) ) { $reasons[] = 'O envio ocorreu fora de terça e quinta-feira, no horário de São Paulo.'; }
+			update_post_meta( $post_id, '_cemed_blog_draft_reasons', $reasons );
+		}
 		$state['last_post'] = $now;
 		update_option( $key, $state, false );
-		return $publish ? 'published' : 'draft';
 	} finally {
 		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
 	}
+	if ( ! $publish ) { fafar_cemed_blog_notify_draft( $post_id ); }
+	return $publish ? 'published' : 'draft';
 }
 
 /** Remove somente os registros de limite vencidos, sem guardar o IP original. */
