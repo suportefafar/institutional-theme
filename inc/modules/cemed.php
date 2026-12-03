@@ -811,3 +811,4 @@ function fafar_cemed_management_url() {
 
 require_once __DIR__ . '/cemed-report.php';
 require_once __DIR__ . '/cemed-external-answer.php';
+require_once __DIR__ . '/cemed-documentation.php';
