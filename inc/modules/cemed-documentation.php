@@ -3,7 +3,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function fafar_cemed_documentation_allowed() {
-	return is_user_logged_in() && in_array( wp_get_current_user()->user_login, array( 'admin', 'cemed' ), true );
+	return is_user_logged_in() && ( current_user_can( 'manage_options' ) || 'cemed' === wp_get_current_user()->user_login );
 }
 
 add_action( 'admin_menu', function () {
