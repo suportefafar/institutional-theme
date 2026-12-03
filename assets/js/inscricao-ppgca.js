@@ -367,6 +367,15 @@
     }
 
     function syncConditionals() {
+      form.querySelectorAll('[data-optional-estrangeiro]').forEach(function (field) {
+        var required = checkedValue('TipoDaVaga') !== 'Estrangeiro';
+        var marker = field.parentNode.querySelector('[data-required-marker]');
+        field.required = required;
+        if (marker) {
+          marker.hidden = !required;
+        }
+      });
+
       conditionalGroups.forEach(function (group) {
         var visible = conditionMatches(group.getAttribute('data-condition'));
         var fields = group.querySelectorAll('input, select, textarea');
@@ -571,7 +580,7 @@
         input.setCustomValidity('');
         clearFieldError(input);
         setUploadUi(input, 'ready', 'Arquivo enviado com sucesso.');
-        setStatus('Arquivo enviado: ' + file.name, 'success');
+        setStatus('', '');
         updateSubmitAvailability();
       }).catch(function (error) {
         var abortReason;
@@ -614,7 +623,7 @@
     }
 
     function updateSubmitAvailability() {
-      var blocked = form.getAttribute('data-submitted') === 'true' || form.getAttribute('data-submitting') === 'true' || !allRequiredUploadsReady();
+      var blocked = form.getAttribute('data-submitted') === 'true' || form.getAttribute('data-submitting') === 'true';
       if (submitButton) {
         submitButton.disabled = blocked;
         submitButton.setAttribute('aria-disabled', blocked ? 'true' : 'false');

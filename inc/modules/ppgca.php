@@ -312,6 +312,7 @@ function fafar_ppgca_file_rules() {
 		'ArquivoIdentidade',
 		'ArquivoCPF',
 		'ArquivoPassaporte',
+		'ArquivoProficienciaPortugues',
 		'ArquivoDiplomaGraduacao',
 		'ArquivoProjetoTese',
 		'ArquivoDiplomaMestrado',
@@ -872,13 +873,13 @@ function fafar_ppgca_clean_candidate_data( $data ) {
 }
 
 function fafar_ppgca_required_fields( $data ) {
-	$required = array( 'NivelDaVaga', 'TipoDaVaga', 'NomeCompleto', 'DataDeNascimento', 'Email', 'Sexo', 'Telefone', 'Naturalidade', 'Raca', 'CEP', 'Logradouro', 'NumeroResidencia', 'Bairro', 'Cidade', 'Estado' );
+	$required = array( 'NivelDaVaga', 'TipoDaVaga', 'NomeCompleto', 'DataDeNascimento', 'Email', 'Sexo', 'Telefone', 'Naturalidade', 'Raca', 'Logradouro', 'NumeroResidencia', 'Bairro', 'Cidade', 'Estado' );
 	$type = isset( $data['TipoDaVaga'] ) ? $data['TipoDaVaga'] : '';
 
 	if ( 'Estrangeiro' === $type ) {
 		$required[] = 'Passaporte';
 	} else {
-		$required = array_merge( $required, array( 'CPF', 'RG', 'OrgaoEmissorRG' ) );
+		$required = array_merge( $required, array( 'CPF', 'RG', 'OrgaoEmissorRG', 'CEP' ) );
 	}
 
 	return $required;
@@ -891,9 +892,6 @@ function fafar_ppgca_required_files( $data ) {
 		'ArquivoLattes',
 		'ArquivoPublicacoesAtividades',
 		'ArquivoHistoricoGraduacao',
-		'ArquivoCertidaoQuitacaoEleitoral',
-		'ArquivoComprovanteResidencia',
-		'ArquivoTabelaPontuacaoCurriculo',
 		'ArquivoDiplomaGraduacao',
 	);
 
@@ -904,14 +902,10 @@ function fafar_ppgca_required_files( $data ) {
 	if ( 'Estrangeiro' === $type ) {
 		$files[] = 'ArquivoPassaporte';
 	} else {
-		$files = array_merge( $files, array( 'ArquivoIdentidade', 'ArquivoCPF' ) );
+		$files = array_merge( $files, array( 'ArquivoIdentidade', 'ArquivoCPF', 'ArquivoCertidaoQuitacaoEleitoral', 'ArquivoComprovanteResidencia' ) );
 		if ( 'Masculino' === $sex ) {
 			$files[] = 'ArquivoComprovanteMilitar';
 		}
-	}
-
-	if ( 'Mestrado' === $level ) {
-		$files[] = 'ArquivoFormularioInscricao';
 	}
 
 	if ( 'Doutorado' === $level ) {
