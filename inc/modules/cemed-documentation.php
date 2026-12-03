@@ -8,7 +8,7 @@ function fafar_cemed_documentation_allowed() {
 
 add_action( 'admin_menu', function () {
 	if ( fafar_cemed_documentation_allowed() ) {
-		add_submenu_page( 'cemed-perguntas', 'Documentação CEMED', 'Documentação CEMED', 'read', 'cemed-documentacao', 'fafar_cemed_documentation_page' );
+		add_menu_page( 'Documentação CEMED', 'Documentação CEMED', 'read', 'cemed-documentacao', 'fafar_cemed_documentation_page', 'dashicons-book-alt' );
 	}
 } );
 
