@@ -19,6 +19,8 @@ $deleted_id  = isset( $_GET['excluida'] ) && is_scalar( $_GET['excluida'] ) ? ab
 $confirmation = isset( $_GET['confirmacao'] ) && is_scalar( $_GET['confirmacao'] ) ? sanitize_text_field( wp_unslash( $_GET['confirmacao'] ) ) : '';
 $show_update = $updated_id && $confirmation && wp_verify_nonce( $confirmation, 'fafar_cemed_updated_' . $updated_id );
 $show_delete = $deleted_id && $confirmation && wp_verify_nonce( $confirmation, 'fafar_cemed_deleted_' . $deleted_id );
+$deleted_question_id = isset( $_GET['pergunta_excluida'] ) && is_scalar( $_GET['pergunta_excluida'] ) ? absint( $_GET['pergunta_excluida'] ) : 0;
+$show_question_delete = $deleted_question_id && $confirmation && wp_verify_nonce( $confirmation, 'fafar_cemed_question_deleted_' . $deleted_question_id );
 $detail_id = ! empty( $fafar_cemed_admin ) && isset( $_GET['pergunta'] ) && is_scalar( $_GET['pergunta'] ) ? absint( $_GET['pergunta'] ) : 0;
 $search = ! empty( $fafar_cemed_admin ) && isset( $_GET['busca'] ) && is_scalar( $_GET['busca'] ) ? sanitize_text_field( wp_unslash( $_GET['busca'] ) ) : '';
 $dates = array();
@@ -143,6 +145,9 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 				<?php if ( $show_delete ) : ?>
 					<p class="fafar-cemed-message is-success" role="status">Post da pergunta <?php echo esc_html( fafar_cemed_question_code( $deleted_id ) ); ?> excluído e enviado para a lixeira.</p>
 				<?php endif; ?>
+				<?php if ( $show_question_delete ) : ?>
+					<p class="fafar-cemed-message is-success" role="status">Pergunta enviada para a lixeira. Se um post foi gerado, ele permanece como está e precisa ser excluído manualmente.</p>
+				<?php endif; ?>
 				<?php if ( is_wp_error( $manage_result ) ) : ?>
 					<p class="fafar-cemed-message is-error" role="alert"><?php echo esc_html( $manage_result->get_error_message() ); ?></p>
 				<?php endif; ?>
@@ -221,6 +226,15 @@ if ( empty( $fafar_cemed_admin ) ) { get_header(); }
 						<details class="fafar-cemed-item" id="cemed-pergunta-<?php echo esc_attr( $question_id ); ?>" <?php echo $detail_id || ( $show_update && $updated_id === $question_id ) || ( $show_delete && $deleted_id === $question_id ) ? 'open' : ''; ?>>
 							<summary><strong><?php echo esc_html( $question_code ); ?> — <?php echo esc_html( $data['nome'] ?? 'Sem nome' ); ?></strong><span class="fafar-cemed-status is-<?php echo esc_attr( $status ); ?>"><?php echo esc_html( $status_labels[ $status ] ); ?></span><span><?php echo esc_html( get_the_date( 'd/m/Y H:i' ) ); ?></span><span><?php echo esc_html( $data['municipio'] ?? '' ); ?><?php echo ! empty( $data['uf'] ) ? esc_html( ' / ' . $data['uf'] ) : ''; ?></span></summary>
 							<div class="fafar-cemed-item-body">
+								<?php if ( ! empty( $fafar_cemed_admin ) && $detail_id && current_user_can( 'manage_options' ) ) : ?>
+									<form method="post" action="<?php echo esc_url( fafar_cemed_management_url() ); ?>" data-cemed-delete-post data-confirm="Excluir esta pergunta? Ela será enviada para a lixeira. Se um post foi gerado, ele permanecerá como está e precisará ser excluído manualmente.">
+										<?php wp_nonce_field( 'fafar_cemed_delete_question_' . $question_id, 'fafar_cemed_delete_question_nonce' ); ?>
+										<input type="hidden" name="fafar_cemed_manage_action" value="delete_question">
+										<input type="hidden" name="cemed_question_id" value="<?php echo esc_attr( $question_id ); ?>">
+										<p>Se um post foi gerado, ele permanecerá como está e precisará ser excluído manualmente.</p>
+										<button class="button button-link-delete" type="submit">Excluir pergunta</button>
+									</form>
+								<?php endif; ?>
 								<?php if ( $public_post_id ) : ?>
 									<p class="fafar-cemed-published"><strong>Resposta publicada:</strong> <a href="<?php echo esc_url( get_permalink( $public_post_id ) ); ?>" target="_blank" rel="noopener noreferrer">Abrir o post com a pergunta e a resposta ↗</a></p>
 									<div class="fafar-cemed-post-actions" aria-label="Ações do post publicado">

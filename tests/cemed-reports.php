@@ -9,6 +9,9 @@ function get_post_meta( $id ) {
 		'_cemed_code' => array( 'CEMEDUFMG-1234567890' ),
 		'_cemed_resposta' => array( '<p>Primeiro parágrafo.</p><p>' . str_repeat( 'Informação de exemplo com acentuação e palavras longas. ', 90 ) . '</p><p>Último parágrafo.</p>' ),
 		'_cemed_feedback' => array( serialize( array( 'nota' => 5, 'comentarios' => 'Atendimento claro.' ) ) ),
+		'_cemed_email_requester' => array( serialize( array( 'status' => 'sent', 'attempts' => 1, 'updated_at' => '2026-11-18 09:00:00' ) ) ),
+		'_cemed_email_team' => array( serialize( array( 'status' => 'failed', 'attempts' => 2 ) ) ),
+		'_cemed_public_question' => array( 'Texto público em inglês: sent.' ),
 		'_cemed_feedback_token' => array( 'TOKEN-PRIVADO' ),
 		'_cemed_legacy_history' => array( 'HISTORICO-EXCLUIDO' ),
 	);
@@ -24,12 +27,16 @@ check_report( ! isset( $row['legacy_history'] ) && ! isset( $row['feedback_token
 check_report( isset( $row['Solicitação: nome'], $row['resposta'], $row['feedback'] ), 'Dados individuais devem ser preservados.' );
 check_report( 'Nome' === fafar_cemed_report_field_label( 'Solicitação: nome' ), 'Cabeçalho deve usar um rótulo legível.' );
 check_report( 'Nenhuma' === fafar_cemed_report_display_value( array( 'Nenhuma' ) ), 'Listas não devem ser exibidas como JSON.' );
+check_report( 'Não enviado no ambiente de desenvolvimento' === fafar_cemed_report_translate_value( 'suppressed_non_production', 'status', true ), 'Situação de desenvolvimento deve ser traduzida.' );
 $csv = fopen( 'php://temp', 'w+' );
 fafar_cemed_report_write_csv( $csv, array( 1, 2 ) );
 rewind( $csv );
 $export = stream_get_contents( $csv );
 check_report( false === strpos( $export, 'HISTORICO-EXCLUIDO' ) && false === strpos( $export, 'TOKEN-PRIVADO' ), 'CSV não deve conter histórico ou token.' );
 check_report( false === strpos( $export, 'Solicitação:' ) && false !== strpos( $export, 'Nome' ), 'CSV deve usar os mesmos rótulos legíveis.' );
+foreach ( array( 'E-mail de confirmação ao solicitante', 'E-mail de notificação à equipe', 'Pergunta pública', 'Tentativas', 'Atualizado em', 'Enviado', 'Falha no envio' ) as $expected ) {
+	check_report( false !== strpos( $export, $expected ), 'Tradução ausente no CSV: ' . $expected );
+}
 rewind( $csv );
 $header = fgetcsv( $csv, 0, ';', '"', '' );
 $first = fgetcsv( $csv, 0, ';', '"', '' );
@@ -42,6 +49,9 @@ foreach ( array( 'TOKEN-PRIVADO', 'HISTORICO-EXCLUIDO', 'Solicitação:', 'Não 
 	check_report( false === strpos( $text, $excluded ), 'Texto inesperado no PDF: ' . $excluded );
 }
 check_report( false !== strpos( $text, 'Último parágrafo.' ), 'Respostas longas devem permanecer completas.' );
+foreach ( array( 'E-mail de confirmação ao solicitante', 'E-mail de notificação à equipe', 'Pergunta pública', 'Tentativas: 1', 'Atualizado em:', 'Situação: Enviado', 'Situação: Falha no envio', 'Texto público em inglês: sent.' ) as $expected ) {
+	check_report( false !== strpos( $text, $expected ), 'Texto esperado no PDF: ' . $expected );
+}
 $pdf = fafar_cemed_report_pdf( array_merge( array( array( 'heading' => 'Relatório de perguntas Cemed' ), 'AMOSTRA SINTÉTICA — SEM DADOS REAIS', 'Total de perguntas: 2' ), $lines ) );
 check_report( 1 === preg_match( '~/Type /Pages /Count ([0-9]+)~', $pdf, $matches ) && (int) $matches[1] >= 3, 'PDF deve paginar o conteúdo longo.' );
 check_report( false !== strpos( $pdf, '/Helvetica-Bold' ), 'PDF deve ter hierarquia tipográfica.' );

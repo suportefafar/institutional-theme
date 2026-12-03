@@ -47,7 +47,39 @@ function fafar_cemed_report_question_data( $id ) {
 function fafar_cemed_report_field_label( $field ) {
 	$key = 0 === strpos( $field, 'Solicitação: ' ) ? substr( $field, strlen( 'Solicitação: ' ) ) : $field;
 	$labels = array( 'email' => 'E-mail', 'nome' => 'Nome', 'telefone' => 'Telefone', 'uf' => 'UF', 'municipio' => 'Município', 'profissional_saude' => 'Profissional de saúde', 'profissao_saude' => 'Profissão', 'profissao_saude_outro' => 'Outra profissão', 'paciente_especifico' => 'Paciente específico', 'idade_paciente' => 'Idade do paciente', 'sexo_paciente' => 'Sexo do paciente', 'genero_paciente' => 'Gênero do paciente', 'doencas_preexistentes' => 'Doenças preexistentes', 'condicoes_especiais' => 'Condições especiais', 'informacoes_adicionais' => 'Informações adicionais', 'cpf' => 'CPF', 'consentimento' => 'Consentimento', 'consentimento_em' => 'Data do consentimento', 'code' => 'Código', 'legacy_code' => 'Código anterior', 'resposta' => 'Resposta', 'status' => 'Situação', 'classificacao' => 'Classificação' );
+	$labels += array(
+		'email_requester' => 'E-mail de confirmação ao solicitante', 'email_team' => 'E-mail de notificação à equipe',
+		'email_response' => 'E-mail da resposta', 'email_direct_response' => 'E-mail da resposta direta', 'email_feedback' => 'E-mail de notificação da avaliação',
+		'public_question' => 'Pergunta pública', 'public_title' => 'Título do post público', 'public_post_id' => 'ID do post público',
+		'feedback' => 'Avaliação', 'codigo_resposta' => 'Código da resposta', 'duvida_esclarecida' => 'Dúvida esclarecida', 'linguagem_clara' => 'Linguagem clara', 'nota' => 'Nota', 'comentarios' => 'Comentários', 'enviado_em' => 'Enviado em',
+		'attempts' => 'Tentativas', 'updated_at' => 'Atualizado em', 'classificacao_outro' => 'Outra classificação',
+		'informacao_adicional' => 'Informações adicionais necessárias', 'informacao_adicional_tipo' => 'Tipos de informação adicional', 'informacao_adicional_outro' => 'Outro tipo de informação adicional', 'informacoes_adicionais_detalhes' => 'Detalhes das informações adicionais',
+		'doencas_preexistentes_outro' => 'Outras doenças preexistentes', 'condicoes_especiais_outro' => 'Outras condições especiais',
+		'atualizada_em' => 'Atualizada em', 'atualizada_por' => 'Atualizada por', 'external_answer' => 'Resposta redigida externamente', 'external_closed' => 'Redação externa encerrada', 'external_saved_at' => 'Redação externa salva em',
+	);
 	return $labels[ $key ] ?? ucfirst( str_replace( '_', ' ', $key ) );
+}
+
+/** Traduz chaves estruturadas e situações de envio sem alterar textos livres. */
+function fafar_cemed_report_translate_value( $value, $field = '', $email_state = false ) {
+	$email_state = $email_state || 0 === strpos( $field, 'email_' );
+	if ( ! is_array( $value ) && ! is_object( $value ) ) {
+		if ( $email_state && 'status' === $field && is_string( $value ) ) {
+			$statuses = array( 'sent' => 'Enviado', 'failed' => 'Falha no envio', 'suppressed_non_production' => 'Não enviado no ambiente de desenvolvimento' );
+			return $statuses[ $value ] ?? $value;
+		}
+		if ( 'status' === $field && is_string( $value ) ) {
+			$statuses = array( 'nova' => 'Nova', 'em_analise' => 'Em análise', 'respondida' => 'Respondida' );
+			return $statuses[ $value ] ?? $value;
+		}
+		return $value;
+	}
+	$result = array();
+	foreach ( (array) $value as $key => $item ) {
+		$label = is_string( $key ) ? fafar_cemed_report_field_label( $key ) : $key;
+		$result[ $label ] = fafar_cemed_report_translate_value( $item, is_string( $key ) ? $key : '', $email_state );
+	}
+	return $result;
 }
 
 /** Exporta uma linha por pergunta, incluindo os dados e metadados registrados. */
@@ -65,6 +97,7 @@ function fafar_cemed_report_write_csv( $output, $ids ) {
 		$cells = array();
 		foreach ( $columns as $column ) {
 			$value = $row[ $column ] ?? '';
+			$value = fafar_cemed_report_translate_value( $value, $column );
 			if ( is_array( $value ) || is_object( $value ) ) { $value = wp_json_encode( $value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); }
 			$value = (string) $value;
 			if ( preg_match( '/^[\s\x00-\x1f]*[=+@\-\t\r]/u', $value ) ) { $value = "'" . $value; }
@@ -181,7 +214,7 @@ function fafar_cemed_report_detail_lines( $ids ) {
 		$lines[] = array( 'heading' => 'Pergunta ' . ( $index + 1 ) );
 		$lines[] = '____________________________________________________________';
 		foreach ( fafar_cemed_report_question_data( $id ) as $field => $value ) {
-			$value = fafar_cemed_report_display_value( $value );
+			$value = fafar_cemed_report_display_value( fafar_cemed_report_translate_value( $value, $field ) );
 			$value = preg_replace( '~<(?:br\s*/?|/(?:p|div|li|h[1-6]))>~i', "\n", (string) $value );
 			$value = html_entity_decode( wp_strip_all_tags( $value ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 			if ( '' === trim( $value ) ) { continue; }

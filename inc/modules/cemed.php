@@ -359,12 +359,22 @@ function fafar_cemed_email_delivery_enabled() {
 }
 
 function fafar_cemed_notification_meta_key( $type ) {
-	return in_array( $type, array( 'requester', 'team', 'response', 'direct_response' ), true ) ? '_cemed_email_' . $type : '';
+	return in_array( $type, array( 'requester', 'team', 'response', 'direct_response', 'feedback' ), true ) ? '_cemed_email_' . $type : '';
 }
 
 /** O e-mail da equipe contém um link à página protegida, sem dados de saúde. */
 function fafar_cemed_build_notification( $post_id, $type ) {
 	$post = get_post( $post_id );
+	if ( 'feedback' === $type ) {
+		$feedback = get_post_meta( $post_id, '_cemed_feedback', true );
+		if ( ! $post || 'cemed_pergunta' !== $post->post_type || 'publish' !== $post->post_status || ! is_array( $feedback ) || ! $feedback ) {
+			return new WP_Error( 'invalid_feedback', 'A avaliação não está disponível.' );
+		}
+		$code = fafar_cemed_question_code( $post_id );
+		$url = add_query_arg( array( 'page' => 'cemed-perguntas', 'pergunta' => $post_id ), admin_url( 'admin.php' ) );
+		$body = '<p>Uma avaliação de resposta foi recebida pelo Cemed/UFMG.</p><p>Número de referência: <strong>' . esc_html( $code ) . '</strong>.</p><p><a href="' . esc_url( $url ) . '">Consultar a avaliação na gestão de perguntas</a></p>';
+		return array( 'to' => array( 'cemed.ufmg@gmail.com' ), 'subject' => 'Cemed/UFMG — nova avaliação ' . $code, 'body' => $body, 'headers' => array( 'Content-Type: text/html; charset=UTF-8' ) );
+	}
 	$data = get_post_meta( $post_id, '_cemed_data', true );
 	if ( ! $post || 'cemed_pergunta' !== $post->post_type || ! is_array( $data ) || empty( $data['email'] ) || ! is_email( $data['email'] ) ) {
 		return new WP_Error( 'invalid_question', 'Os dados da pergunta não permitem montar o e-mail.' );
@@ -525,6 +535,30 @@ function fafar_cemed_publish_answer( $question_id, $public_title, $public_questi
 		}
 	}
 	return array( 'post_id' => $public_post_id, 'created' => ! $existing_id );
+}
+
+/** Envia a pergunta à lixeira sem alterar o post público associado. */
+function fafar_cemed_delete_question() {
+	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || 'delete_question' !== fafar_cemed_post_value( 'fafar_cemed_manage_action' ) ) { return null; }
+	if ( ! is_admin() || ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
+		return new WP_Error( 'forbidden', 'Somente administradores podem excluir perguntas.' );
+	}
+	$question_id = absint( fafar_cemed_post_value( 'cemed_question_id' ) );
+	$question = $question_id ? get_post( $question_id ) : null;
+	if ( ! $question || 'cemed_pergunta' !== $question->post_type || 'publish' !== $question->post_status ) {
+		return new WP_Error( 'invalid_question', 'A pergunta selecionada não está disponível.' );
+	}
+	$nonce = fafar_cemed_post_value( 'fafar_cemed_delete_question_nonce' );
+	if ( ! $nonce || ! wp_verify_nonce( $nonce, 'fafar_cemed_delete_question_' . $question_id ) ) {
+		return new WP_Error( 'nonce', 'A sessão expirou. Atualize a página e tente novamente.' );
+	}
+	if ( ! wp_trash_post( $question_id ) ) {
+		return new WP_Error( 'delete', 'Não foi possível excluir a pergunta. Tente novamente.' );
+	}
+	$url = remove_query_arg( array( 'pergunta', 'atualizada', 'excluida', 'confirmacao' ), fafar_cemed_management_url() );
+	$url = add_query_arg( array( 'pergunta_excluida' => $question_id, 'confirmacao' => wp_create_nonce( 'fafar_cemed_question_deleted_' . $question_id ) ), $url );
+	wp_safe_redirect( $url, 303 );
+	exit;
 }
 
 /** Remove apenas o post público, preservando a pergunta para revisão ou republicação. */
@@ -734,6 +768,7 @@ function fafar_cemed_handle_feedback( $question, $token ) {
 	if ( ! add_post_meta( $question->ID, '_cemed_feedback', $data, true ) ) {
 		return new WP_Error( 'save', 'Não foi possível registrar a avaliação. Tente novamente.' );
 	}
+	fafar_cemed_process_notification( $question->ID, 'feedback' );
 	wp_safe_redirect( add_query_arg( array( 'codigo' => $token, 'enviado' => '1' ), get_permalink() ), 303 );
 	exit;
 }
@@ -745,7 +780,8 @@ add_action( 'admin_menu', function () {
 } );
 add_action( 'admin_init', function () {
 	if ( ! isset( $_GET['page'] ) || 'cemed-perguntas' !== $_GET['page'] || ! current_user_can( FAFAR_CEMED_MANAGE_CAPABILITY ) ) { return; }
-	$GLOBALS['fafar_cemed_admin_result'] = fafar_cemed_delete_public_post();
+	$GLOBALS['fafar_cemed_admin_result'] = fafar_cemed_delete_question();
+	if ( null === $GLOBALS['fafar_cemed_admin_result'] ) { $GLOBALS['fafar_cemed_admin_result'] = fafar_cemed_delete_public_post(); }
 	if ( null === $GLOBALS['fafar_cemed_admin_result'] ) { $GLOBALS['fafar_cemed_admin_result'] = fafar_cemed_manage_question(); }
 } );
 add_action( 'admin_enqueue_scripts', function ( $hook ) {
