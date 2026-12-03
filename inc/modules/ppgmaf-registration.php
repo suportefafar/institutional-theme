@@ -30,7 +30,7 @@ function fafar_ppgmaf_register_application_type() {
 }
 
 function fafar_ppgmaf_register_admin_page() {
-	add_menu_page( 'Matrículas PPGMAF', 'Matrículas PPGMAF', 'manage_options', 'fafar-ppgmaf-applications', 'fafar_ppgmaf_render_admin_page', 'dashicons-welcome-learn-more', 27 );
+	add_menu_page( 'Matrículas PPGMAF', 'Matrículas PPGMAF', 'manage_ppgmaf_applications', 'fafar-ppgmaf-applications', 'fafar_ppgmaf_render_admin_page', 'dashicons-welcome-learn-more', 27 );
 }
 
 function fafar_ppgmaf_field_labels() {
@@ -155,7 +155,7 @@ function fafar_ppgmaf_admin_url( $args = array() ) {
 }
 
 function fafar_ppgmaf_set_status() {
-	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Acesso negado.', 403 ); }
+	if ( ! current_user_can( 'manage_ppgmaf_applications' ) ) { wp_die( 'Acesso negado.', '', array( 'response' => 403 ) ); }
 	$id = isset( $_POST['application_id'] ) ? absint( $_POST['application_id'] ) : 0;
 	$action = isset( $_POST['application_action'] ) ? sanitize_key( wp_unslash( $_POST['application_action'] ) ) : '';
 	check_admin_referer( 'fafar_ppgmaf_status_' . $id );
@@ -167,7 +167,7 @@ function fafar_ppgmaf_set_status() {
 }
 
 function fafar_ppgmaf_download() {
-	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Acesso negado.', 403 ); }
+	if ( ! current_user_can( 'manage_ppgmaf_applications' ) ) { wp_die( 'Acesso negado.', '', array( 'response' => 403 ) ); }
 	$id = isset( $_GET['application_id'] ) ? absint( $_GET['application_id'] ) : 0;
 	$field = isset( $_GET['field'] ) ? sanitize_key( wp_unslash( $_GET['field'] ) ) : '';
 	check_admin_referer( 'fafar_ppgmaf_download_' . $id . '_' . $field );
@@ -185,7 +185,7 @@ function fafar_ppgmaf_download() {
 }
 
 function fafar_ppgmaf_render_admin_page() {
-	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Acesso negado.', 403 ); }
+	if ( ! current_user_can( 'manage_ppgmaf_applications' ) ) { wp_die( 'Acesso negado.', '', array( 'response' => 403 ) ); }
 	$id = isset( $_GET['application_id'] ) ? absint( $_GET['application_id'] ) : 0;
 	echo '<div class="wrap"><h1>Matrículas para disciplina isolada — PPGMAF</h1>';
 	if ( $id ) { fafar_ppgmaf_render_application_detail( $id ); echo '</div>'; return; }

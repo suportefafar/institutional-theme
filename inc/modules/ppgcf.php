@@ -232,7 +232,7 @@ function fafar_ppgcf_register_candidate_post_type() {
 			'show_in_menu'        => true,
 			'show_in_rest'        => false,
 			'supports'            => array( 'title', 'author' ),
-			'capability_type'     => 'post',
+			'capability_type'     => array( 'ppgcf_candidato', 'ppgcf_candidatos' ),
 			'map_meta_cap'        => true,
 		)
 	);
