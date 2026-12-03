@@ -96,10 +96,21 @@ foreach(['Mestrado','Doutorado'] as $level) {
 $master_files=fafar_ppgca_required_files(['NivelDaVaga'=>'Mestrado']);
 $doctor_files=fafar_ppgca_required_files(['NivelDaVaga'=>'Doutorado']);
 check(!in_array('ArquivoProjetoTese',$master_files,true) && in_array('ArquivoProjetoTese',$doctor_files,true),'Documentos de doutorado exigidos no mestrado.');
+check(in_array('ArquivoPreProjeto',$master_files,true) && !in_array('ArquivoPreProjeto',$doctor_files,true),'Pré-projeto deve ser obrigatório apenas no mestrado.');
+check((fafar_ppgca_file_rules()['ArquivoPreProjeto'] ?? []) === ['pdf'],'Pré-projeto deve aceitar PDF.');
 echo "PASS: uploads e submissão do mestrado encerrado bloqueados mesmo com doutorado aberto.\n";
 $GLOBALS['now']=new DateTimeImmutable('2026-11-06T10:00',wp_timezone());
 $GLOBALS['options'][$key]=saved();
 $GLOBALS['options'][$key]['test']=$GLOBALS['options'][$key]['production'];
+check(!in_array('Estado',fafar_ppgca_required_fields(['TipoDaVaga'=>'Estrangeiro']),true) && in_array('Estado',fafar_ppgca_required_fields(['TipoDaVaga'=>'Ampla concorrência']),true),'Estado deve ser obrigatório apenas para brasileiros.');
+check(!in_array('ArquivoDocumentoNomeSocial',fafar_ppgca_required_files(['TipoDaVaga'=>'Pessoas trans e travestis']),true),'Documento de nome social deve ser opcional.');
+$foreign_data=array_fill_keys(fafar_ppgca_required_fields(['TipoDaVaga'=>'Estrangeiro']),'Teste');
+$foreign_data=array_merge($foreign_data,['NivelDaVaga'=>'Mestrado','TipoDaVaga'=>'Estrangeiro','Sexo'=>'Feminino','Email'=>'teste@example.test']);
+$_POST=['nonce'=>'ppgca_form_production','candidate_data'=>json_encode($foreign_data),'uploaded_files'=>'{}'];
+expect_json(fn()=>fafar_ppgca_submit_form(),'required_upload','ArquivoFoto');
+$foreign_data['Estado']='XX';
+$_POST['candidate_data']=json_encode($foreign_data);
+expect_json(fn()=>fafar_ppgca_submit_form(),'invalid_state','Estado');
 foreach(['production','test'] as $context) foreach(fafar_ppgca_candidate_levels() as $level) {
     foreach(['Ampla concorrência','Estrangeiro','Reserva para autodeclarados negros','Pessoas indígenas','Pessoas quilombolas','Pessoas trans e travestis','Pessoas com deficiência'] as $type) {
         $data=array_fill_keys(fafar_ppgca_required_fields(['TipoDaVaga'=>$type]),'Teste');
@@ -178,6 +189,10 @@ foreach($timeline as [$time,$expected,$status]) {
     if($expected) {
         check($xml->query('//input[@name="NivelDaVaga" and @checked]')->length===1,'Nenhum nível inicialmente selecionado.');
         check($xml->query('//input[@name="ArquivoPublicacoesAtividades" and @type="file" and @required and @accept=".pdf,application/pdf" and not(ancestor::*[@data-condition])]')->length===1,'Comprovantes do currículo devem ser obrigatórios e comuns a todos os níveis.');
+        check($xml->query('//input[@name="ArquivoPreProjeto" and @type="file" and @data-required="true" and @accept=".pdf,application/pdf" and ancestor::*[@data-condition="mestrado"]]')->length===1,'Pré-projeto deve estar no grupo obrigatório de mestrado.');
+        check($xml->query('//select[@name="Estado" and @data-required="true" and ancestor::*[@data-condition="brasileiro"]]')->length===1,'Estado deve aparecer apenas para brasileiros.');
+        check($xml->query('//label[@for="ArquivoDiplomaGraduacao"]/span[@data-condition="brasileiro"]')->length===1,'Referência ao MEC deve aparecer apenas para brasileiros.');
+        check($xml->query('//input[@name="ArquivoDocumentoNomeSocial" and not(@required) and not(@data-required)]')->length===1,'Documento de nome social deve ser opcional no formulário.');
     }
 }
 $GLOBALS['now']=new DateTimeImmutable('2026-11-06T10:00',wp_timezone());

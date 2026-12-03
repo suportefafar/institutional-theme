@@ -97,6 +97,7 @@ $document_labels = array(
 	'ArquivoPassaporte'                      => 'Passaporte (documento)',
 	'ArquivoProficienciaPortugues'           => 'Comprovação de proficiência em língua portuguesa',
 	'ArquivoDiplomaGraduacao'                => 'Diploma de graduação',
+	'ArquivoPreProjeto'                      => 'Pré-projeto',
 	'ArquivoProjetoTese'                     => 'Projeto de tese',
 	'ArquivoDiplomaMestrado'                 => 'Diploma de mestrado ou ata de defesa',
 	'ArquivoHistoricoPosGraduacao'           => 'Histórico escolar da pós-graduação',

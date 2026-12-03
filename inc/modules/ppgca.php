@@ -314,6 +314,7 @@ function fafar_ppgca_file_rules() {
 		'ArquivoPassaporte',
 		'ArquivoProficienciaPortugues',
 		'ArquivoDiplomaGraduacao',
+		'ArquivoPreProjeto',
 		'ArquivoProjetoTese',
 		'ArquivoDiplomaMestrado',
 		'ArquivoHistoricoPosGraduacao',
@@ -873,13 +874,13 @@ function fafar_ppgca_clean_candidate_data( $data ) {
 }
 
 function fafar_ppgca_required_fields( $data ) {
-	$required = array( 'NivelDaVaga', 'TipoDaVaga', 'NomeCompleto', 'DataDeNascimento', 'Email', 'Sexo', 'Telefone', 'Naturalidade', 'Raca', 'Logradouro', 'NumeroResidencia', 'Bairro', 'Cidade', 'Estado' );
+	$required = array( 'NivelDaVaga', 'TipoDaVaga', 'NomeCompleto', 'DataDeNascimento', 'Email', 'Sexo', 'Telefone', 'Naturalidade', 'Raca', 'Logradouro', 'NumeroResidencia', 'Bairro', 'Cidade' );
 	$type = isset( $data['TipoDaVaga'] ) ? $data['TipoDaVaga'] : '';
 
 	if ( 'Estrangeiro' === $type ) {
 		$required[] = 'Passaporte';
 	} else {
-		$required = array_merge( $required, array( 'CPF', 'RG', 'OrgaoEmissorRG', 'CEP' ) );
+		$required = array_merge( $required, array( 'CPF', 'RG', 'OrgaoEmissorRG', 'CEP', 'Estado' ) );
 	}
 
 	return $required;
@@ -908,7 +909,9 @@ function fafar_ppgca_required_files( $data ) {
 		}
 	}
 
-	if ( 'Doutorado' === $level ) {
+	if ( 'Mestrado' === $level ) {
+		$files[] = 'ArquivoPreProjeto';
+	} elseif ( 'Doutorado' === $level ) {
 		$files[] = 'ArquivoProjetoTese';
 	}
 
@@ -916,7 +919,7 @@ function fafar_ppgca_required_files( $data ) {
 		'Reserva para autodeclarados negros' => array( 'ArquivoAutodeclaracaoEtnicoRacial' ),
 		'Pessoas indígenas' => array( 'ArquivoAutorreconhecimentoIndigena', 'ArquivoDeclaracaoLiderancaIndigena' ),
 		'Pessoas quilombolas' => array( 'ArquivoAutorreconhecimentoQuilombola', 'ArquivoComprovantePertencimentoQuilombola' ),
-		'Pessoas trans e travestis' => array( 'ArquivoAutodeclaracaoTransTravesti', 'ArquivoDocumentoNomeSocial' ),
+		'Pessoas trans e travestis' => array( 'ArquivoAutodeclaracaoTransTravesti' ),
 		'Pessoas com deficiência' => array( 'ArquivoAutodeclaracaoDeficiente', 'ArquivoRelatorioMedico' ),
 	);
 
@@ -959,7 +962,7 @@ function fafar_ppgca_submit_form() {
 		fafar_ppgca_send_json_error( 'Informe um e-mail válido.', 400, 'Email', 'invalid_email' );
 	}
 
-	if ( ! array_key_exists( $data['Estado'], fafar_ppgca_brazilian_states() ) ) {
+	if ( ! empty( $data['Estado'] ) && ! array_key_exists( $data['Estado'], fafar_ppgca_brazilian_states() ) ) {
 		fafar_ppgca_send_json_error( 'Selecione um estado válido.', 400, 'Estado', 'invalid_state' );
 	}
 

@@ -159,7 +159,7 @@ get_header();
 								<div class="fafar-field"><label for="ComplementoResidencia">Complemento</label><input id="ComplementoResidencia" name="ComplementoResidencia" type="text"></div>
 								<div class="fafar-field"><label for="Bairro">Bairro <span aria-hidden="true">*</span></label><input id="Bairro" name="Bairro" type="text" required></div>
 								<div class="fafar-field"><label for="Cidade">Cidade <span aria-hidden="true">*</span></label><input id="Cidade" name="Cidade" type="text" required></div>
-								<div class="fafar-field"><label for="Estado">Estado <span aria-hidden="true">*</span></label><select id="Estado" name="Estado" autocomplete="address-level1" required><option value="">Selecione</option><?php foreach ( fafar_ppgca_brazilian_states() as $uf => $state_name ) : ?><option value="<?php echo esc_attr( $uf ); ?>"><?php echo esc_html( $uf . ' — ' . $state_name ); ?></option><?php endforeach; ?></select></div>
+								<div class="fafar-field fafar-conditional" data-condition="brasileiro" hidden><label for="Estado">Estado <span aria-hidden="true">*</span></label><select id="Estado" name="Estado" autocomplete="address-level1" data-required="true"><option value="">Selecione</option><?php foreach ( fafar_ppgca_brazilian_states() as $uf => $state_name ) : ?><option value="<?php echo esc_attr( $uf ); ?>"><?php echo esc_html( $uf . ' — ' . $state_name ); ?></option><?php endforeach; ?></select></div>
 							</div>
 						</fieldset>
 
@@ -192,7 +192,11 @@ get_header();
 							</div>
 
 							<div class="fafar-file-grid">
-								<div class="fafar-file-field"><label for="ArquivoDiplomaGraduacao">Cópia, frente e verso em arquivo único, do diploma de graduação reconhecido pelo MEC <span aria-hidden="true">*</span></label><input id="ArquivoDiplomaGraduacao" name="ArquivoDiplomaGraduacao" type="file" accept=".pdf,application/pdf" data-max-size="8388608" required></div>
+								<div class="fafar-file-field"><label for="ArquivoDiplomaGraduacao">Cópia, frente e verso em arquivo único, do diploma de graduação<span data-condition="brasileiro" hidden> reconhecido pelo MEC</span> <span aria-hidden="true">*</span></label><input id="ArquivoDiplomaGraduacao" name="ArquivoDiplomaGraduacao" type="file" accept=".pdf,application/pdf" data-max-size="8388608" required></div>
+							</div>
+
+							<div class="fafar-conditional fafar-file-grid" data-condition="mestrado" hidden>
+								<div class="fafar-file-field"><label for="ArquivoPreProjeto">Pré-projeto <span aria-hidden="true">*</span></label><input id="ArquivoPreProjeto" name="ArquivoPreProjeto" type="file" accept=".pdf,application/pdf" data-max-size="8388608" data-required="true"></div>
 							</div>
 
 							<div class="fafar-conditional fafar-file-grid" data-condition="doutorado" hidden>
@@ -219,7 +223,7 @@ get_header();
 
 							<div class="fafar-conditional fafar-file-grid" data-condition="trans-travestis" hidden>
 								<div class="fafar-file-field"><label for="ArquivoAutodeclaracaoTransTravesti"><a href="<?php echo esc_url( 'https://www.farmacia.ufmg.br/wp-content/uploads/2026/12/Trans-e-Travestis-Autodeclaracao.pdf' ); ?>" target="_blank" rel="noopener noreferrer">Modelo</a> de autodeclaração como pessoa trans ou travesti <span aria-hidden="true">*</span></label><input id="ArquivoAutodeclaracaoTransTravesti" name="ArquivoAutodeclaracaoTransTravesti" type="file" accept=".pdf,application/pdf" data-max-size="8388608" data-required="true"></div>
-								<div class="fafar-file-field"><label for="ArquivoDocumentoNomeSocial">RG com nome social ou certidão de nascimento retificada <span aria-hidden="true">*</span></label><input id="ArquivoDocumentoNomeSocial" name="ArquivoDocumentoNomeSocial" type="file" accept=".pdf,application/pdf" data-max-size="8388608" data-required="true"></div>
+								<div class="fafar-file-field"><label for="ArquivoDocumentoNomeSocial">RG com nome social ou certidão de nascimento retificada (opcional)</label><input id="ArquivoDocumentoNomeSocial" name="ArquivoDocumentoNomeSocial" type="file" accept=".pdf,application/pdf" data-max-size="8388608"></div>
 								<div class="fafar-file-field"><label for="ArquivoCertidaoInteiroTeor">Certidão de inteiro teor (opcional)</label><input id="ArquivoCertidaoInteiroTeor" name="ArquivoCertidaoInteiroTeor" type="file" accept=".pdf,application/pdf" data-max-size="8388608"></div>
 							</div>
 
