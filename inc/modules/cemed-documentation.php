@@ -47,7 +47,13 @@ function fafar_cemed_documentation_page() {
 			<li>Posts enviados de Minas Gerais às terças e quintas-feiras, conforme o horário de São Paulo, são publicados imediatamente. Em outros dias ou quando enviados de outro estado brasileiro, são salvos como rascunho para revisão no painel do WordPress.</li>
 			<li>Confira a mensagem exibida após o envio. As publicações aparecem no <a href="<?php echo esc_url( home_url( '/blog-cemed/' ) ); ?>">Blog do Cemed</a>; os rascunhos podem ser revisados em <a href="<?php echo esc_url( admin_url( 'edit.php?post_status=draft&post_type=post' ) ); ?>">Posts → Rascunhos</a>.</li>
 		</ol>
-		<p>Quando um post fica como rascunho, a equipe é notificada em <a href="mailto:cemed.ufmg@gmail.com">cemed.ufmg@gmail.com</a>, com os motivos e um link para revisão.</p>
+		<h3>Notificação de posts aguardando revisão</h3>
+		<p>Quando um post enviado pelo formulário fica como rascunho, uma notificação é encaminhada para <a href="mailto:cemed.ufmg@gmail.com">cemed.ufmg@gmail.com</a>. A mensagem informa o título, os motivos de não ter sido publicado automaticamente e um link para revisar o post no painel.</p>
+		<ul style="list-style: disc; padding-left: 2em">
+			<li>Se a conexão não for identificada em Minas Gerais, a mensagem informa esse motivo. Quando não for possível identificar o estado, isso também é informado.</li>
+			<li>Se o envio ocorrer fora de terça ou quinta-feira, no horário de São Paulo, a mensagem informa esse motivo.</li>
+			<li>Se as duas condições ocorrerem ao mesmo tempo, os dois motivos são incluídos. Posts publicados automaticamente não geram essa notificação.</li>
+		</ul>
 		<p>É permitido enviar um post por hora por conexão. Mais de duas tentativas em dez minutos bloqueiam novas tentativas por 24 horas.</p>
 	</div>
 	<?php
