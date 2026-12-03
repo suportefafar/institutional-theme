@@ -113,8 +113,7 @@ function fafar_cemed_blog_access() {
 	}
 }
 
-/** Notifica a equipe sobre rascunhos, com novas tentativas em caso de falha. */
-add_action( 'fafar_cemed_blog_retry_draft_notification', 'fafar_cemed_blog_notify_draft' );
+/** Notifica a equipe sobre rascunhos; a entrega é gerenciada pelo Hermes. */
 function fafar_cemed_blog_notify_draft( $post_id ) {
 	$post = get_post( $post_id );
 	$reasons = get_post_meta( $post_id, '_cemed_blog_draft_reasons', true );
@@ -130,14 +129,7 @@ function fafar_cemed_blog_notify_draft( $post_id ) {
 	foreach ( $reasons as $reason ) { $items .= '<li>' . esc_html( $reason ) . '</li>'; }
 	$body = '<p>Um post enviado ao Blog do Cemed foi salvo como rascunho e precisa de revisão.</p><p><strong>Título:</strong> ' . esc_html( $post->post_title ) . '</p><p><strong>Motivos:</strong></p><ul>' . $items . '</ul><p><a href="' . esc_url( admin_url( 'post.php?post=' . absint( $post_id ) . '&action=edit' ) ) . '">Revisar o rascunho</a></p>';
 	$sent = wp_mail( 'cemed.ufmg@gmail.com', 'Cemed/UFMG — post aguardando revisão', $body, array( 'Content-Type: text/html; charset=UTF-8' ) );
-	$attempts = absint( $state['attempts'] ?? 0 ) + 1;
-	update_post_meta( $post_id, '_cemed_blog_draft_notification', array( 'status' => $sent ? 'sent' : 'failed', 'attempts' => $attempts, 'updated_at' => current_time( 'mysql' ) ) );
-	if ( $sent ) { return; }
-	error_log( sprintf( '[Cemed] Email delivery failed for blog draft #%d.', absint( $post_id ) ) );
-	if ( $attempts < 5 && ! wp_next_scheduled( 'fafar_cemed_blog_retry_draft_notification', array( absint( $post_id ) ) ) ) {
-		$delays = array( 5 * MINUTE_IN_SECONDS, 15 * MINUTE_IN_SECONDS, HOUR_IN_SECONDS, 4 * HOUR_IN_SECONDS );
-		wp_schedule_single_event( time() + $delays[ $attempts - 1 ], 'fafar_cemed_blog_retry_draft_notification', array( absint( $post_id ) ) );
-	}
+	update_post_meta( $post_id, '_cemed_blog_draft_notification', array( 'status' => $sent ? 'sent' : 'failed', 'updated_at' => current_time( 'mysql' ) ) );
 }
 
 /** Reserva a tentativa sob bloqueio do banco, inclusive as recusadas pelo limite de uma hora. */

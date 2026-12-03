@@ -15,12 +15,10 @@ function esc_html( $value ) { return htmlspecialchars( $value, ENT_QUOTES ); }
 function esc_url( $value ) { return htmlspecialchars( $value, ENT_QUOTES ); }
 function admin_url( $path ) { return 'https://example.test/wp-admin/' . $path; }
 function wp_mail( $to, $subject, $body, $headers ) { $GLOBALS['mail'][] = compact( 'to', 'subject', 'body' ); return $GLOBALS['success']; }
-function wp_next_scheduled( $hook, $args ) { return false; }
-function wp_schedule_single_event( $time, $hook, $args ) { $GLOBALS['scheduled'][] = array( $hook, $args ); }
 function check_notification( $ok, $message ) { if ( ! $ok ) { throw new RuntimeException( $message ); } }
 require dirname( __DIR__ ) . '/inc/modules/cemed-blog.php';
 $GLOBALS['status'] = 'draft'; $GLOBALS['production'] = true; $GLOBALS['success'] = true;
-$GLOBALS['mail'] = array(); $GLOBALS['scheduled'] = array();
+$GLOBALS['mail'] = array();
 $GLOBALS['meta'] = array( '_cemed_blog_draft_reasons' => array( 'Fora de Minas Gerais', 'Fora dos dias permitidos' ) );
 fafar_cemed_blog_notify_draft( 10 );
 $message = $GLOBALS['mail'][0];
@@ -30,13 +28,11 @@ fafar_cemed_blog_notify_draft( 10 );
 check_notification( count( $GLOBALS['mail'] ) === 1, 'Notificação repetida' );
 unset( $GLOBALS['meta']['_cemed_blog_draft_notification'] ); $GLOBALS['success'] = false;
 fafar_cemed_blog_notify_draft( 10 );
-check_notification( 'failed' === $GLOBALS['meta']['_cemed_blog_draft_notification']['status'] && 1 === count( $GLOBALS['scheduled'] ), 'Falha sem nova tentativa' );
-$GLOBALS['success'] = true; fafar_cemed_blog_notify_draft( 10 );
-check_notification( 'sent' === $GLOBALS['meta']['_cemed_blog_draft_notification']['status'], 'Nova tentativa falhou' );
+check_notification( 'failed' === $GLOBALS['meta']['_cemed_blog_draft_notification']['status'], 'Falha não registrada' );
 unset( $GLOBALS['meta']['_cemed_blog_draft_notification'] ); $GLOBALS['production'] = false; $before = count( $GLOBALS['mail'] );
 fafar_cemed_blog_notify_draft( 10 );
 check_notification( count( $GLOBALS['mail'] ) === $before && 'suppressed_non_production' === $GLOBALS['meta']['_cemed_blog_draft_notification']['status'], 'E-mail enviado em desenvolvimento' );
 $GLOBALS['status'] = 'publish'; $GLOBALS['production'] = true;
 fafar_cemed_blog_notify_draft( 10 );
 check_notification( count( $GLOBALS['mail'] ) === $before, 'Post publicado gerou notificação' );
-echo "PASS: motivos, destinatário, tentativas e ambiente.\n";
+echo "PASS: motivos, destinatário, estado de envio e ambiente.\n";
