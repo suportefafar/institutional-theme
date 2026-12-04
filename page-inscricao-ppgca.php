@@ -196,11 +196,11 @@ get_header();
 							</div>
 
 							<div class="fafar-conditional fafar-file-grid" data-condition="mestrado" hidden>
-								<div class="fafar-file-field"><label for="ArquivoPreProjeto">Pré-projeto <span aria-hidden="true">*</span></label><input id="ArquivoPreProjeto" name="ArquivoPreProjeto" type="file" accept=".pdf,application/pdf" data-max-size="8388608" data-required="true"></div>
+								<div class="fafar-file-field"><label for="ArquivoPreProjeto">Anteprojeto de pesquisa <span aria-hidden="true">*</span></label><input id="ArquivoPreProjeto" name="ArquivoPreProjeto" type="file" accept=".pdf,application/pdf" data-max-size="8388608" data-required="true"></div>
 							</div>
 
 							<div class="fafar-conditional fafar-file-grid" data-condition="doutorado" hidden>
-								<div class="fafar-file-field"><label for="ArquivoProjetoTese">Projeto de tese <span aria-hidden="true">*</span></label><input id="ArquivoProjetoTese" name="ArquivoProjetoTese" type="file" accept=".pdf,application/pdf" data-max-size="8388608" data-required="true"></div>
+								<div class="fafar-file-field"><label for="ArquivoProjetoTese">Projeto de Pesquisa <span aria-hidden="true">*</span></label><input id="ArquivoProjetoTese" name="ArquivoProjetoTese" type="file" accept=".pdf,application/pdf" data-max-size="8388608" data-required="true"></div>
 								<div class="fafar-file-field"><label for="ArquivoDiplomaMestrado">Cópia do diploma de mestrado, frente e verso em arquivo único, ou ata de defesa da dissertação de mestrado (opcional)</label><input id="ArquivoDiplomaMestrado" name="ArquivoDiplomaMestrado" type="file" accept=".pdf,application/pdf" data-max-size="8388608"></div>
 								<div class="fafar-file-field"><label for="ArquivoHistoricoPosGraduacao">Histórico escolar do curso de pós-graduação (opcional)</label><input id="ArquivoHistoricoPosGraduacao" name="ArquivoHistoricoPosGraduacao" type="file" accept=".pdf,application/pdf" data-max-size="8388608"></div>
 							</div>
