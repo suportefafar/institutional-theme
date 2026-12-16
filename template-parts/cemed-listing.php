@@ -8,6 +8,8 @@ get_header();
 <header class="entry-header"><h1 class="entry-title"><?php echo esc_html( get_the_title( get_queried_object_id() ) ); ?></h1></header>
 <?php if ( $cemed_posts->have_posts() ) : ?>
 	<div class="post-list"><?php while ( $cemed_posts->have_posts() ) { $cemed_posts->the_post(); get_template_part( 'template-parts/content', 'card' ); } ?></div>
-	<?php echo wp_kses_post( paginate_links( array( 'base' => add_query_arg( 'pagina', '%#%', get_permalink( get_queried_object_id() ) ), 'format' => '', 'current' => $paged, 'total' => $cemed_posts->max_num_pages, 'prev_text' => '← Anterior', 'next_text' => 'Próxima →' ) ) ); ?>
+	<nav class="pagination nav-links" aria-label="Páginas do blog">
+		<?php echo wp_kses_post( paginate_links( array( 'base' => add_query_arg( 'pagina', '%#%', get_permalink( get_queried_object_id() ) ), 'format' => '', 'current' => $paged, 'total' => $cemed_posts->max_num_pages, 'prev_text' => '← Anterior', 'next_text' => 'Próxima →' ) ) ); ?>
+	</nav>
 <?php else : ?><div class="empty-state ffds-card"><p>Ainda não há posts nesta página.</p></div><?php endif; ?>
 <?php wp_reset_postdata(); get_footer();
