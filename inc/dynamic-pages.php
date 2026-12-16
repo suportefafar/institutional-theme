@@ -811,7 +811,7 @@ function fafar_custom_faculty_ppgca_groups()
             'name' => fafar_custom_faculty_text( $cells->item( 0 ) ),
             'unit' => fafar_custom_faculty_text( $cells->item( 1 ) ),
             'email' => fafar_custom_faculty_text( $cells->item( 2 ) ),
-            'photo' => '',
+            'photo' => fafar_custom_faculty_ppgca_photo( fafar_custom_faculty_text( $cells->item( 0 ) ) ),
             'lattes' => '',
             'bio' => '',
             'profiles' => $profiles,
@@ -819,6 +819,38 @@ function fafar_custom_faculty_ppgca_groups()
         );
     }
     return array_values( array_filter( $groups, function ( $group ) { return ! empty( $group['people'] ); } ) );
+}
+
+/** Retorna as fotos importadas para o PPGCA, associadas pelo nome público do docente. */
+function fafar_custom_faculty_ppgca_photo( $name )
+{
+    $photos = array(
+        'Adriana Silva França' => 'Adriana.jpeg',
+        'Bruna Maria Salotti de Souza' => 'Bruna-de-Souza.png',
+        'Bruno Martins Dala Paula' => 'Bruno-Dala-Paula_nova.jpeg',
+        'Camila Argenta Fante' => 'Camila-Fante.jpeg',
+        'Carlos Augusto Rosa' => 'Carlos-Rosa.jpg',
+        'Flávia Beatriz Custódio' => 'Flavia-Custodio.png',
+        'Inayara Cristina Alves Lacerda' => 'Inayara.jpeg',
+        'Jacqueline Aparecida Takahashi' => 'Jacqueline-Takahashi_novafoto.png',
+        'Leandro Soares de Oliveira' => 'Leandro-Oliveira.png',
+        'Lucilene Rezende Anastácio' => 'Lucilene_3x4_Fundo_Original_Site.png',
+        'Maria Beatriz de Abreu Glória' => 'Maria-Beatriz.png',
+        'Olga Luisa Tavano' => 'Olga-Tavano.jpg',
+        'Raquel Linhares Bello de Araújo' => 'Raquel-Araujo.png',
+        'Renan Campos Chisté' => 'Renan_Chiste_3x4.png',
+        'Verônica Ortiz Alvarenga' => 'Veronica-Alvarenga.png',
+        'José Eduardo Gonçalves' => 'Jose-Eduardo.png',
+        'Júlio Onésio Ferreira Melo' => 'JulioOnesioMelo.png',
+        'Scheilla Vitorino Carvalho de Souza Ferreira' => 'Scheilla-Ferreira.webp',
+    );
+    if ( empty( $photos[ $name ] ) ) { return ''; }
+    $uploads = wp_upload_dir();
+    $filename = $photos[ $name ];
+    $relative_path = '2026/12/' . $filename;
+    if ( ! empty( $uploads['error'] ) || empty( $uploads['baseurl'] ) || empty( $uploads['basedir'] ) || ! is_file( trailingslashit( $uploads['basedir'] ) . $relative_path ) ) { return ''; }
+    $url = trailingslashit( $uploads['baseurl'] ) . '2026/12/' . rawurlencode( $filename );
+    return fafar_custom_faculty_image_url( $url );
 }
 
 function fafar_custom_faculty_render( $groups, $intro, $show_bio = false )
