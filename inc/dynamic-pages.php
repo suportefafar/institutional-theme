@@ -30,15 +30,24 @@ function get_people_from_intranet($args = [])
     global $wpdb;
     $database = fafar_intranet_database_name();
     if ( ! $database ) { fafar_intranet_unavailable(); return; }
+    // A situação do vínculo é mantida na Intranet atual, não no WordPress legado.
+    $response = wp_remote_get( 'http://intranet/public/active-directory-ids', array( 'timeout' => 5 ) );
+    if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) { fafar_intranet_unavailable(); return; }
+    $directory = json_decode( wp_remote_retrieve_body( $response ), true );
+    if ( ! is_array( $directory ) || ! isset( $directory['active_wordpress_ids'] ) || ! is_array( $directory['active_wordpress_ids'] ) ) { fafar_intranet_unavailable(); return; }
+    $active_ids = array();
+    foreach ( $directory['active_wordpress_ids'] as $id ) {
+        if ( ! is_string( $id ) || ! preg_match( '/^[1-9][0-9]*$/D', $id ) ) { fafar_intranet_unavailable(); return; }
+        $active_ids[ $id ] = true;
+    }
     $category = '';
     foreach ( $args['meta_query'] ?? array() as $condition ) {
         if ( is_array( $condition ) && 'public_servant_bond_category' === ( $condition['key'] ?? '' ) ) { $category = $condition['value']; }
     }
     // Consulta isolada: não troca as tabelas globais nem mistura caches de usuários dos dois sites.
     $query = $wpdb->prepare(
-        "SELECT u.display_name, u.user_email, ext.meta_value AS workplace_extension, place.meta_value AS workplace_place, caps.meta_value AS capabilities
+        "SELECT u.ID, u.display_name, u.user_email, ext.meta_value AS workplace_extension, place.meta_value AS workplace_place, caps.meta_value AS capabilities
          FROM `{$database}`.wp_users u
-         INNER JOIN `{$database}`.wp_usermeta status ON status.user_id=u.ID AND status.meta_key='bond_status' AND status.meta_value='ATIVO'
          INNER JOIN `{$database}`.wp_usermeta bond ON bond.user_id=u.ID AND bond.meta_key='public_servant_bond_category' AND bond.meta_value=%s
          LEFT JOIN `{$database}`.wp_usermeta ext ON ext.user_id=u.ID AND ext.meta_key='workplace_extension'
          LEFT JOIN `{$database}`.wp_usermeta place ON place.user_id=u.ID AND place.meta_key='workplace_place'
@@ -53,6 +62,7 @@ function get_people_from_intranet($args = [])
     $show_room = 'DOCENTE' === $category;
     $room_ids = array();
     foreach ( $users as $user ) {
+        if ( ! isset( $active_ids[ (string) $user->ID ] ) ) { continue; }
         $caps = $user->capabilities ? unserialize( $user->capabilities, array( 'allowed_classes' => false ) ) : array();
         $caps = is_array( $caps ) ? $caps : array();
         if ( ! empty( $args['capability'] ) && empty( $caps[ $args['capability'] ] ) ) { continue; }
