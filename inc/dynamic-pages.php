@@ -838,7 +838,7 @@ function fafar_custom_faculty_ppgca_photo( $name )
         'Adriana Silva França' => 'Adriana.jpeg',
         'Bruna Maria Salotti de Souza' => 'Bruna-de-Souza.png',
         'Bruno Martins Dala Paula' => 'Bruno-Dala-Paula_nova.jpeg',
-        'Camila Argenta Fante' => 'Camila-Fante.jpeg',
+        'Camila Argenta Fante' => 'Camila-Fante_3.png',
         'Carlos Augusto Rosa' => 'Carlos-Rosa.jpg',
         'Flávia Beatriz Custódio' => 'Flavia-Custodio.png',
         'Inayara Cristina Alves Lacerda' => 'Inayara.jpeg',
