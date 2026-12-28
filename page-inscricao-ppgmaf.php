@@ -167,7 +167,7 @@ get_header();
 
 						<fieldset class="fafar-form-section fafar-documentation">
 							<legend>Documentação</legend>
-							<p class="fafar-help">Tamanho máximo: 8 MB por arquivo. Baixe os modelos pelos links, preencha e assine os documentos e envie-os em PDF, em PDF.</p>
+							<p class="fafar-help">Tamanho máximo: 8 MB por arquivo. Baixe os modelos pelos links, preencha e assine os documentos e envie-os em PDF.</p>
 
 							<div class="fafar-file-grid">
                                 <div class="fafar-file-field"><label for="ArquivoTabelaPontuacaoCurriculo">BAREMA preenchido com comprovantes *</label><input id="ArquivoTabelaPontuacaoCurriculo" name="ArquivoTabelaPontuacaoCurriculo" type="file" accept=".pdf,application/pdf" data-max-size="8388608" required></div>
