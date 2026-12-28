@@ -916,12 +916,12 @@ function fafar_ppgmaf_required_fields( $data ) {
     return $required;
 }
 
-function fafar_ppgmaf_required_files( $data ) {
+function fafar_ppgmaf_required_files( $data, $year_of_registration = null ) {
     $files = array( 'ArquivoFormularioInscricao', 'ArquivoTabelaPontuacaoCurriculo', 'ArquivoCertidaoNascimentoCasadoSeparacao', 'ArquivoLattes', 'ArquivoHistoricoGraduacao', 'ArquivoDiplomaGraduacao', 'ArquivoIdentidade' );
     if ( ( $data['Nacionalidade'] ?? '' ) !== 'Estrangeiro' ) {
         $files = array_merge( $files, array( 'ArquivoCertidaoQuitacaoEleitoral', 'ArquivoComprovanteResidencia', 'ArquivoExameLinguaInglesa' ) );
         $year = (int) substr( $data['DataDeNascimento'] ?? '', 0, 4 );
-        if ( ( $data['Sexo'] ?? '' ) === 'Masculino' && $year && ( (int) wp_date( 'Y' ) - $year < 46 ) ) { $files[] = 'ArquivoComprovanteMilitar'; }
+        if ( ( $data['Sexo'] ?? '' ) === 'Masculino' && $year && ( ( $year_of_registration ?? (int) wp_date( 'Y' ) ) - $year < 46 ) ) { $files[] = 'ArquivoComprovanteMilitar'; }
     }
     if ( ( $data['NivelDaVaga'] ?? '' ) === 'Mestrado' ) { $files[] = 'ArquivoPreProjeto'; }
     if ( ( $data['NivelDaVaga'] ?? '' ) === 'Doutorado' ) { $files = array_merge( $files, array( 'ArquivoProjetoTese', 'ArquivoProjetoTeseCapa' ) ); }
@@ -933,6 +933,20 @@ function fafar_ppgmaf_required_files( $data ) {
         'Pessoas com deficiência' => array( 'ArquivoAutodeclaracaoDeficiente', 'ArquivoRelatorioMedico' ),
     );
     return array_merge( $files, $groups[ $data['TipoDaVaga'] ?? '' ] ?? array() );
+}
+
+/** Exibe os documentos aplicáveis e preserva os anexos de formulários anteriores. */
+function fafar_ppgmaf_visible_files( $data, $documents, $year_of_registration ) {
+	$fields = fafar_ppgmaf_required_files( $data, $year_of_registration );
+	$fields[] = 'ArquivoCPF';
+	if ( 'Estrangeiro' === ( $data['Nacionalidade'] ?? '' ) ) {
+		$fields[] = 'ArquivoComprovanteResidencia';
+		$fields[] = 'ArquivoExameLinguaInglesa';
+	}
+	if ( 'Pessoas com deficiência' === ( $data['TipoDaVaga'] ?? '' ) ) {
+		$fields[] = 'ArquivoCondicoesEspeciaisProva';
+	}
+	return array_fill_keys( $fields, true ) + $documents;
 }
 
 /** Salva os dados somente depois que todos os tokens de arquivo forem validados. */

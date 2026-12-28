@@ -107,9 +107,9 @@ $document_labels = array(
 	'ArquivoPassaporte'                      => 'Passaporte (documento)',
 	'ArquivoProficienciaPortugues'           => 'Comprovação de proficiência em língua portuguesa',
 	'ArquivoDiplomaGraduacao'                => 'Diploma de graduação',
-	'ArquivoPreProjeto'                      => 'Pré-projeto',
+	'ArquivoPreProjeto'                      => 'Proposta de projeto de pesquisa',
 	'ArquivoProjetoTeseCapa' => 'Projeto de tese — capa',
-	'ArquivoProjetoTese'                     => 'Projeto de tese',
+	'ArquivoProjetoTese'                     => 'Projeto de tese — texto',
 	'ArquivoDiplomaMestrado'                 => 'Diploma de mestrado ou ata de defesa',
 	'ArquivoHistoricoPosGraduacao'           => 'Histórico escolar da pós-graduação',
 	'ArquivoAutodeclaracaoEtnicoRacial'      => 'Autodeclaração étnico-racial',
@@ -264,7 +264,10 @@ get_header();
                                                 <p><a href="<?php echo esc_url( $zip_url ); ?>">Baixar todos os documentos desta inscrição (ZIP)</a></p>
                                             <?php endif; ?>
 											<div class="fafar-candidate-documents">
-												<?php foreach ( $document_labels as $field => $label ) : ?>
+												<?php
+												$visible_files = fafar_ppgmaf_visible_files( $candidate_data, $documents, (int) get_the_date( 'Y', $candidate_id ) );
+												foreach ( array_intersect_key( $document_labels, $visible_files ) as $field => $label ) :
+												?>
 												<?php $document = isset( $documents[ $field ] ) && is_array( $documents[ $field ] ) && ! empty( $documents[ $field ]['path'] ) && is_file( $documents[ $field ]['path'] ) ? $documents[ $field ] : null; ?>
 													<div class="fafar-document-row">
 														<span class="fafar-document-label"><?php echo esc_html( $label ); ?></span>
