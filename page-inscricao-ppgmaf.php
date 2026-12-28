@@ -182,7 +182,7 @@ get_header();
 							</div>
 
 							<div class="fafar-conditional fafar-file-grid" data-condition="militar" hidden>
-								<div class="fafar-file-field"><label for="ArquivoComprovanteMilitar">Comprovante de estar em dia com as obrigações militares, no caso de brasileiro e do sexo masculino. Carimbo no documento militar e/ou no verso do diploma, como no <a href="<?php echo esc_url( $ppgmaf_uploads_url . 'modelo-carimbo.gif' ); ?>" target="_blank" rel="noopener noreferrer">exemplo</a> <span aria-hidden="true">*</span></label><input id="ArquivoComprovanteMilitar" name="ArquivoComprovanteMilitar" type="file" accept=".pdf,application/pdf" data-max-size="8388608" data-required="true"></div>
+								<div class="fafar-file-field"><label for="ArquivoComprovanteMilitar">Comprovante de estar em dia com as obrigações militares, no caso de brasileiro e do sexo masculino. <span aria-hidden="true">*</span></label><input id="ArquivoComprovanteMilitar" name="ArquivoComprovanteMilitar" type="file" accept=".pdf,application/pdf" data-max-size="8388608" data-required="true"></div>
 							</div>
 
 
