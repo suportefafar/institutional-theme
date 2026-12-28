@@ -96,7 +96,6 @@ $document_labels = array(
 	'ArquivoFoto'                            => 'Foto atual 3x4',
 	'ArquivoCertidaoNascimentoCasadoSeparacao' => 'Certidão de nascimento, casamento ou separação',
 	'ArquivoLattes'                          => 'Curriculum vitae ou Curriculum Lattes',
-	'ArquivoPublicacoesAtividades'           => 'Comprovantes das publicações/atividades do currículo',
 	'ArquivoHistoricoGraduacao'              => 'Histórico escolar da graduação',
 	'ArquivoCertidaoQuitacaoEleitoral'       => 'Certidão de quitação eleitoral',
 	'ArquivoComprovanteResidencia'           => 'Comprovante de residência',

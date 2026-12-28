@@ -338,7 +338,6 @@ function fafar_ppgmaf_file_rules() {
 		'ArquivoFormularioInscricao',
 		'ArquivoCertidaoNascimentoCasadoSeparacao',
 		'ArquivoLattes',
-		'ArquivoPublicacoesAtividades',
 		'ArquivoHistoricoGraduacao',
 		'ArquivoCertidaoQuitacaoEleitoral',
 		'ArquivoComprovanteResidencia',
