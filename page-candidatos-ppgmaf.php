@@ -14,7 +14,7 @@ if ( ! is_user_logged_in() ) {
 	exit;
 }
 
-if ( ! current_user_can( 'edit_ppgmaf_candidatos' ) ) { wp_die( 'Acesso negado.', '', array( 'response' => 403 ) ); }
+if ( ! current_user_can( 'view_ppgmaf_candidates' ) ) { wp_die( 'Acesso negado.', '', array( 'response' => 403 ) ); }
 
 $schedule_save_result = fafar_ppgmaf_save_registration_schedules_from_request();
 $schedules             = fafar_ppgmaf_registration_schedules();

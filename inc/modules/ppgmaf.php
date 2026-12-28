@@ -251,7 +251,7 @@ function fafar_ppgmaf_protect_candidates_page() {
 
 	nocache_headers();
 	if ( ! is_user_logged_in() ) { auth_redirect(); exit; }
-    if ( ! current_user_can( 'edit_ppgmaf_candidatos' ) ) { wp_die( 'Acesso negado.', '', array( 'response' => 403 ) ); }
+    if ( ! current_user_can( 'view_ppgmaf_candidates' ) ) { wp_die( 'Acesso negado.', '', array( 'response' => 403 ) ); }
 }
 
 /** Entrega um documento apenas para usuários autenticados com link assinado. */
@@ -261,7 +261,7 @@ function fafar_ppgmaf_download_document() {
 		exit;
 	}
 
-	if ( ! current_user_can( 'edit_ppgmaf_candidatos' ) ) { wp_die( 'Acesso negado.', '', array( 'response' => 403 ) ); }
+	if ( ! current_user_can( 'view_ppgmaf_candidates' ) ) { wp_die( 'Acesso negado.', '', array( 'response' => 403 ) ); }
 
 	$candidate_id = isset( $_GET['candidate_id'] ) ? absint( $_GET['candidate_id'] ) : 0;
 	$field        = isset( $_GET['field'] ) ? preg_replace( '/[^A-Za-z0-9_]/', '', wp_unslash( $_GET['field'] ) ) : '';
@@ -297,7 +297,7 @@ function fafar_ppgmaf_download_document() {
 /** Baixa os documentos de uma inscrição em um arquivo ZIP protegido. */
 function fafar_ppgmaf_download_all() {
     if ( ! is_user_logged_in() ) { auth_redirect(); exit; }
-    if ( ! current_user_can( 'edit_ppgmaf_candidatos' ) ) { wp_die( 'Acesso negado.', '', array( 'response' => 403 ) ); }
+    if ( ! current_user_can( 'view_ppgmaf_candidates' ) ) { wp_die( 'Acesso negado.', '', array( 'response' => 403 ) ); }
     $id = isset( $_GET['candidate_id'] ) ? absint( $_GET['candidate_id'] ) : 0;
     $nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
     if ( ! $id || ! wp_verify_nonce( $nonce, 'fafar_ppgmaf_download_all_' . $id ) ) { wp_die( 'Link inválido.', '', array( 'response' => 403 ) ); }

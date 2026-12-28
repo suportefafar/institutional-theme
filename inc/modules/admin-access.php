@@ -11,6 +11,8 @@ function fafar_program_admin_capabilities( $allcaps, $caps, $args, $user ) {
 			$allcaps[ $operation . '_' . $program . '_candidatos' ] = $allowed;
 		}
 	}
+	// A área de candidatos e seus documentos são acessíveis a usuários autenticados.
+	$allcaps['view_ppgmaf_candidates'] = ! empty( $user->ID );
 	$allcaps['manage_ppgmaf_applications'] = $is_administrator || in_array( $user->user_login, array( 'admin', 'root', 'ppgmaf' ), true );
 	return $allcaps;
 }
