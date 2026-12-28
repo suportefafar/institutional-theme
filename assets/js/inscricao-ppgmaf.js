@@ -485,7 +485,7 @@
       var wrapper;
 
       if (maxSize && file.size > maxSize) {
-        error = 'O arquivo deve ter no máximo 8 MB.';
+        error = 'O arquivo deve ter no máximo 15 MB.';
       } else if (!accepted) {
         error = 'Selecione um arquivo no formato solicitado.';
       }

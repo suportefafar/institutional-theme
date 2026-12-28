@@ -791,8 +791,8 @@ function fafar_ppgmaf_upload_file() {
 		fafar_ppgmaf_send_json_error( 'Não foi possível receber o arquivo.', 400, $field, 'upload_receive_error' );
 	}
 
-	if ( ! is_uploaded_file( $file['tmp_name'] ) || (int) $file['size'] > 8 * MB_IN_BYTES ) {
-		fafar_ppgmaf_send_json_error( 'Cada arquivo deve ter no máximo 8 MB.', 400, $field, 'upload_too_large' );
+	if ( ! is_uploaded_file( $file['tmp_name'] ) || (int) $file['size'] > 15 * MB_IN_BYTES ) {
+		fafar_ppgmaf_send_json_error( 'Cada arquivo deve ter no máximo 15 MB.', 400, $field, 'upload_too_large' );
 	}
 
 	$original_name = sanitize_file_name( wp_unslash( $file['name'] ) );
