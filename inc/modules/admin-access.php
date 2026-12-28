@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 add_filter( 'user_has_cap', 'fafar_program_admin_capabilities', 100, 4 );
 function fafar_program_admin_capabilities( $allcaps, $caps, $args, $user ) {
-	foreach ( array( 'ppgcf', 'ppgca', 'ppgact' ) as $program ) {
+	foreach ( array( 'ppgcf', 'ppgca', 'ppgmaf', 'ppgact' ) as $program ) {
 		$allowed = in_array( $user->user_login, array( 'admin', $program ), true );
 		foreach ( array( 'edit', 'edit_others', 'publish', 'read_private', 'delete', 'delete_private', 'delete_published', 'delete_others', 'edit_private', 'edit_published' ) as $operation ) {
 			$allcaps[ $operation . '_' . $program . '_candidatos' ] = $allowed;

@@ -120,3 +120,38 @@ function fafar_auditorium_create_page_if_missing() {
 	);
 }
 add_action( 'after_setup_theme', 'fafar_auditorium_create_page_if_missing' );
+
+/**
+ * Cria as páginas do PPGMAF caso elas ainda não existam.
+ */
+function create_ppgmaf_pages_if_missing() {
+	$ppgmaf_user = get_user_by( 'login', 'ppgmaf' );
+
+	// Não cria as páginas sem conseguir associá-las ao dono correto.
+	if ( ! $ppgmaf_user ) {
+		return;
+	}
+
+	$pages = array(
+		'inscricao-ppgmaf'       => 'Inscrição PPGMAF',
+		'candidatos-ppgmaf'      => 'Candidatos PPGMAF',
+		'inscricao-ppgmaf-teste' => 'Inscrição PPGMAF Teste',
+	);
+
+	foreach ( $pages as $slug => $title ) {
+		if ( get_page_by_path( $slug, OBJECT, 'page' ) ) {
+			continue;
+		}
+
+		wp_insert_post(
+			array(
+				'post_author' => $ppgmaf_user->ID,
+				'post_name'   => $slug,
+				'post_title'  => $title,
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+			)
+		);
+	}
+}
+add_action( 'after_setup_theme', 'create_ppgmaf_pages_if_missing' );
